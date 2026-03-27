@@ -6,9 +6,7 @@
     <title>EL-BUVETTE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-
-        <link rel="stylesheet" href = "styles.css">
-
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -180,7 +178,7 @@
                     <div class="card-icon-wrap">♦️</div>
                     <h3>Chkoba</h3>
                     <p>aandek 7aya?</p>
-                    <button class="btn"><span>Lanci Torh</span></button>
+                    <button class="btn" onclick="window.location.href='Chkoba/chkoba.html'"><span>Lanci Torh</span></button>
                 </div>
                 <div class="card">
                     <div class="card-icon-wrap">♣️</div>
@@ -192,7 +190,7 @@
                     <div class="card-icon-wrap">♠️</div>
                     <h3>Belote</h3>
                     <p>sans influence</p>
-                    <button class="btn"><span>Lanci Torh</span></button>
+                    <button class="btn" id="beloteBtn"><span>Lanci Torh</span></button>
                 </div>
             </div>
         </main>
@@ -203,29 +201,59 @@
         </footer>
     </div>
 
-    <script>
-        /* ── State ── */
+    <!-- ══════════════════════════════
+         SCRIPT  (type="module" so we can use import)
+         Functions that need to be callable from HTML onclick=""
+         are explicitly assigned to window.*
+    ══════════════════════════════ -->
+    <script type="module">
+        import { Belote } from 'https://unpkg.com/belote@latest/dist/browser/belote-api.esm.js';
+
+        /* ════════════════════════════
+           BELOTE GAME
+        ════════════════════════════ */
+        document.getElementById('beloteBtn').addEventListener('click', () => {
+            const btn = document.getElementById('beloteBtn');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = 'Chargement…';
+
+            try {
+                const game = new Belote({ endValue: 501 });
+
+                game.addBot('Bot A', 1);
+                game.addBot('Bot B', 2);
+                game.addBot('Bot C', 1);
+                game.addBot('Bot D', 2);
+
+                game.on('gameStarted', () => console.log('Belote game started!'));
+                game.on('gameEnded', winner => console.log('Game ended!', winner));
+
+                game.startGame();
+            } catch (e) {
+                console.error('Belote init error:', e);
+                btn.disabled = false;
+                btn.querySelector('span').textContent = 'Lanci Torh';
+            }
+        });
+
+        /* ════════════════════════════
+           STATE
+        ════════════════════════════ */
         const state = {
-            username: localStorage.getItem('buvette_username') || 'Ayari',
-            avatarSrc: localStorage.getItem('buvette_avatar') || null,
-            scores: { chkoba: 1240, rami: 870, belote: 2010 },
-            maxScore: 2500
+            username: (() => { try { return localStorage.getItem('buvette_username') || 'Ayari'; } catch { return 'Ayari'; } })(),
+            avatarSrc: (() => { try { return localStorage.getItem('buvette_avatar') || null; } catch { return null; } })(),
+            scores: { chkoba: 1240, rami: 870, belote: 2010 }
         };
 
-        /* ── Init ── */
-        function init() {
-            applyUsername(state.username);
-            if (state.avatarSrc) applyAvatar(state.avatarSrc);
-        }
-
-        /* ── Toggle Panel ── */
+        /* ════════════════════════════
+           PROFILE PANEL
+        ════════════════════════════ */
         function toggleProfile() {
             const panel   = document.getElementById('profilePanel');
             const overlay = document.getElementById('profileOverlay');
             const trigger = document.getElementById('profileTrigger');
 
-            const isOpen = panel.classList.contains('open');
-            if (isOpen) {
+            if (panel.classList.contains('open')) {
                 closeProfile();
             } else {
                 panel.classList.add('open');
@@ -241,24 +269,28 @@
             document.getElementById('profileTrigger').classList.remove('open');
         }
 
-        /* ── Score bars animation ── */
+        /* ════════════════════════════
+           SCORE BARS
+        ════════════════════════════ */
         function animateBars() {
+            const max = Math.max(...Object.values(state.scores));
             setTimeout(() => {
-                const max = state.maxScore;
                 document.getElementById('bar-chkoba').style.width = (state.scores.chkoba / max * 100) + '%';
                 document.getElementById('bar-rami').style.width   = (state.scores.rami   / max * 100) + '%';
                 document.getElementById('bar-belote').style.width = (state.scores.belote / max * 100) + '%';
             }, 80);
         }
 
-        /* ── Avatar ── */
+        /* ════════════════════════════
+           AVATAR
+        ════════════════════════════ */
         function handleAvatarChange(e) {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(ev) {
                 const src = ev.target.result;
-                localStorage.setItem('buvette_avatar', src);
+                try { localStorage.setItem('buvette_avatar', src); } catch {}
                 state.avatarSrc = src;
                 applyAvatar(src);
             };
@@ -266,19 +298,19 @@
         }
 
         function applyAvatar(src) {
-            /* Panel avatar */
             const panelInner = document.getElementById('panelAvatarInner');
             panelInner.innerHTML = `<img src="${src}" alt="avatar">`;
             panelInner.style.background = 'none';
 
-            /* Trigger avatar */
             const triggerInner = document.getElementById('triggerAvatarInner');
             triggerInner.innerHTML = `<img src="${src}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
         }
 
-        /* ── Username ── */
+        /* ════════════════════════════
+           USERNAME
+        ════════════════════════════ */
         function toggleUsernameEdit() {
-            const wrap = document.getElementById('usernameEditWrap');
+            const wrap  = document.getElementById('usernameEditWrap');
             const input = document.getElementById('usernameInput');
             const visible = wrap.classList.toggle('visible');
             if (visible) {
@@ -291,27 +323,41 @@
             const val = document.getElementById('usernameInput').value.trim();
             if (!val) return;
             state.username = val;
-            localStorage.setItem('buvette_username', val);
+            try { localStorage.setItem('buvette_username', val); } catch {}
             applyUsername(val);
             document.getElementById('usernameEditWrap').classList.remove('visible');
         }
 
         function applyUsername(name) {
             document.getElementById('panelUsername').textContent = name;
-            document.getElementById('triggerUsername').textContent = name.length > 10 ? name.slice(0,10)+'…' : name;
+            document.getElementById('triggerUsername').textContent = name.length > 10 ? name.slice(0, 10) + '…' : name;
         }
 
-        /* Enter to save username */
+        /* ════════════════════════════
+           EXPOSE TO WINDOW
+           (needed because onclick="" in HTML
+           can't see module-scoped functions)
+        ════════════════════════════ */
+        window.toggleProfile      = toggleProfile;
+        window.closeProfile       = closeProfile;
+        window.handleAvatarChange = handleAvatarChange;
+        window.toggleUsernameEdit = toggleUsernameEdit;
+        window.saveUsername       = saveUsername;
+
+        /* ════════════════════════════
+           KEYBOARD + INIT
+        ════════════════════════════ */
         document.getElementById('usernameInput').addEventListener('keydown', e => {
             if (e.key === 'Enter') saveUsername();
         });
 
-        /* ── Keyboard close ── */
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') closeProfile();
         });
 
-        init();
+        // Init
+        applyUsername(state.username);
+        if (state.avatarSrc) applyAvatar(state.avatarSrc);
     </script>
 </body>
 </html>
