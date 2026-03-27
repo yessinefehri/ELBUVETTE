@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL-BUVETTE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href = "styles.css">
+
+</head>
+<body>
+
+    <!-- ══════════════════════════════
+         PROFILE TRIGGER BUTTON
+    ══════════════════════════════ -->
+    <div class="profile-trigger" id="profileTrigger" onclick="toggleProfile()">
+        <div class="profile-avatar-ring">
+            <div class="avatar-placeholder" id="triggerAvatarInner">🃏</div>
+        </div>
+        <span class="profile-trigger-name" id="triggerUsername">Ayari</span>
+        <span class="profile-trigger-chevron" id="triggerChevron">▼</span>
+    </div>
+
+    <!-- ══════════════════════════════
+         OVERLAY
+    ══════════════════════════════ -->
+    <div class="profile-overlay" id="profileOverlay" onclick="closeProfile()"></div>
+
+    <!-- ══════════════════════════════
+         PROFILE PANEL
+    ══════════════════════════════ -->
+    <div class="profile-panel" id="profilePanel">
+
+        <div class="panel-header">
+            <button class="panel-close" onclick="closeProfile()">✕</button>
+
+            <!-- Avatar -->
+            <div class="panel-avatar-wrap">
+                <div class="panel-avatar">
+                    <div class="panel-avatar-placeholder" id="panelAvatarInner">🃏</div>
+                </div>
+                <label class="avatar-edit-btn" for="avatar-file-input" title="Change photo">✎</label>
+                <input type="file" id="avatar-file-input" accept="image/*" onchange="handleAvatarChange(event)">
+            </div>
+
+            <!-- Username -->
+            <div class="panel-username-wrap">
+                <span class="panel-username" id="panelUsername">Ayari</span>
+                <button class="username-edit-btn" onclick="toggleUsernameEdit()" title="Edit name">✎</button>
+            </div>
+            <div class="username-edit-wrap" id="usernameEditWrap">
+                <input class="username-input" id="usernameInput" type="text" placeholder="Ton surnom…" maxlength="18">
+                <button class="username-save-btn" onclick="saveUsername()">OK</button>
+            </div>
+
+            <span class="panel-ornament">✦ &nbsp; ✦ &nbsp; ✦</span>
+        </div>
+
+        <!-- SCORES -->
+        <div class="panel-section">
+            <div class="panel-section-title">Scores</div>
+            <div class="score-rows">
+                <div class="score-row">
+                    <div class="score-icon">♦️</div>
+                    <div class="score-info">
+                        <div class="score-game-name">Chkoba</div>
+                        <div class="score-bar-wrap"><div class="score-bar" id="bar-chkoba" style="width:0%"></div></div>
+                    </div>
+                    <div class="score-value" id="val-chkoba">1 240</div>
+                </div>
+                <div class="score-row">
+                    <div class="score-icon">♣️</div>
+                    <div class="score-info">
+                        <div class="score-game-name">Rami</div>
+                        <div class="score-bar-wrap"><div class="score-bar" id="bar-rami" style="width:0%"></div></div>
+                    </div>
+                    <div class="score-value" id="val-rami">870</div>
+                </div>
+                <div class="score-row">
+                    <div class="score-icon">♠️</div>
+                    <div class="score-info">
+                        <div class="score-game-name">Belote</div>
+                        <div class="score-bar-wrap"><div class="score-bar" id="bar-belote" style="width:0%"></div></div>
+                    </div>
+                    <div class="score-value" id="val-belote">2 010</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STREAKS -->
+        <div class="panel-section">
+            <div class="panel-section-title">Séries</div>
+            <div class="streaks-grid">
+                <div class="streak-card streak-active">
+                    <span class="streak-flame">🔥</span>
+                    <span class="streak-number">7</span>
+                    <span class="streak-label">Jours consécutifs</span>
+                </div>
+                <div class="streak-card streak-active">
+                    <span class="streak-flame">⚡</span>
+                    <span class="streak-number">5</span>
+                    <span class="streak-label">Victoires d'affilée</span>
+                </div>
+                <div class="streak-card">
+                    <span class="streak-flame">🌙</span>
+                    <span class="streak-number">3</span>
+                    <span class="streak-label">Nuits de gloire</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AWARDS -->
+        <div class="panel-section">
+            <div class="panel-section-title">Distinctions</div>
+            <div class="awards-grid">
+                <div class="award-badge" data-tip="Premier sang">
+                    <span class="award-icon">🥇</span>
+                    <span class="award-name">Premier Sang</span>
+                </div>
+                <div class="award-badge" data-tip="10 victoires d'affilée">
+                    <span class="award-icon">👑</span>
+                    <span class="award-name">Le Sultan</span>
+                </div>
+                <div class="award-badge" data-tip="Joué 7 jours consécutifs">
+                    <span class="award-icon">🔥</span>
+                    <span class="award-name">Habitué</span>
+                </div>
+                <div class="award-badge locked" data-tip="Gagnez 50 parties">
+                    <span class="award-icon">💎</span>
+                    <span class="award-name">Diamant</span>
+                </div>
+                <div class="award-badge locked" data-tip="Gagnez un tournoi">
+                    <span class="award-icon">🏆</span>
+                    <span class="award-name">Trophée</span>
+                </div>
+                <div class="award-badge" data-tip="Maître de Chkoba">
+                    <span class="award-icon">♦️</span>
+                    <span class="award-name">Chkobiste</span>
+                </div>
+                <div class="award-badge locked" data-tip="Bluffez 20 fois">
+                    <span class="award-icon">🎭</span>
+                    <span class="award-name">Comédien</span>
+                </div>
+                <div class="award-badge" data-tip="Nuit blanche">
+                    <span class="award-icon">🌙</span>
+                    <span class="award-name">Noctambule</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════════════════════
+         MAIN PAGE
+    ══════════════════════════════ -->
+    <div class="container">
+        <header>
+            <div class="divider">
+                <span>✦</span>
+            </div>
+            <div class="logo">EL‑<span>BUVETTE</span></div>
+            <div class="divider">
+                <span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span>
+            </div>
+            <nav>
+                <a href="home.html">Home</a>
+                <a href="tournaments.html">Tournaments</a>
+                <a href="leaderboard.html">Leaderboard</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="section-title">
+                <h1>Choose Your Game</h1>
+            </div>
+            <div class="games">
+                <div class="card">
+                    <div class="card-icon-wrap">♦️</div>
+                    <h3>Chkoba</h3>
+                    <p>aandek 7aya?</p>
+                    <button class="btn"><span>Lanci Torh</span></button>
+                </div>
+                <div class="card">
+                    <div class="card-icon-wrap">♣️</div>
+                    <h3>Rami</h3>
+                    <p>akwa Rami</p>
+                    <button class="btn"><span>Lanci Torh</span></button>
+                </div>
+                <div class="card">
+                    <div class="card-icon-wrap">♠️</div>
+                    <h3>Belote</h3>
+                    <p>sans influence</p>
+                    <button class="btn"><span>Lanci Torh</span></button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <span class="footer-mark">— ✦ —</span>
+            <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
+        </footer>
+    </div>
+
+    <script>
+        /* ── State ── */
+        const state = {
+            username: localStorage.getItem('buvette_username') || 'Ayari',
+            avatarSrc: localStorage.getItem('buvette_avatar') || null,
+            scores: { chkoba: 1240, rami: 870, belote: 2010 },
+            maxScore: 2500
+        };
+
+        /* ── Init ── */
+        function init() {
+            applyUsername(state.username);
+            if (state.avatarSrc) applyAvatar(state.avatarSrc);
+        }
+
+        /* ── Toggle Panel ── */
+        function toggleProfile() {
+            const panel   = document.getElementById('profilePanel');
+            const overlay = document.getElementById('profileOverlay');
+            const trigger = document.getElementById('profileTrigger');
+
+            const isOpen = panel.classList.contains('open');
+            if (isOpen) {
+                closeProfile();
+            } else {
+                panel.classList.add('open');
+                overlay.classList.add('visible');
+                trigger.classList.add('open');
+                animateBars();
+            }
+        }
+
+        function closeProfile() {
+            document.getElementById('profilePanel').classList.remove('open');
+            document.getElementById('profileOverlay').classList.remove('visible');
+            document.getElementById('profileTrigger').classList.remove('open');
+        }
+
+        /* ── Score bars animation ── */
+        function animateBars() {
+            setTimeout(() => {
+                const max = state.maxScore;
+                document.getElementById('bar-chkoba').style.width = (state.scores.chkoba / max * 100) + '%';
+                document.getElementById('bar-rami').style.width   = (state.scores.rami   / max * 100) + '%';
+                document.getElementById('bar-belote').style.width = (state.scores.belote / max * 100) + '%';
+            }, 80);
+        }
+
+        /* ── Avatar ── */
+        function handleAvatarChange(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const src = ev.target.result;
+                localStorage.setItem('buvette_avatar', src);
+                state.avatarSrc = src;
+                applyAvatar(src);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function applyAvatar(src) {
+            /* Panel avatar */
+            const panelInner = document.getElementById('panelAvatarInner');
+            panelInner.innerHTML = `<img src="${src}" alt="avatar">`;
+            panelInner.style.background = 'none';
+
+            /* Trigger avatar */
+            const triggerInner = document.getElementById('triggerAvatarInner');
+            triggerInner.innerHTML = `<img src="${src}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+        }
+
+        /* ── Username ── */
+        function toggleUsernameEdit() {
+            const wrap = document.getElementById('usernameEditWrap');
+            const input = document.getElementById('usernameInput');
+            const visible = wrap.classList.toggle('visible');
+            if (visible) {
+                input.value = state.username === 'Ayari' ? '' : state.username;
+                input.focus();
+            }
+        }
+
+        function saveUsername() {
+            const val = document.getElementById('usernameInput').value.trim();
+            if (!val) return;
+            state.username = val;
+            localStorage.setItem('buvette_username', val);
+            applyUsername(val);
+            document.getElementById('usernameEditWrap').classList.remove('visible');
+        }
+
+        function applyUsername(name) {
+            document.getElementById('panelUsername').textContent = name;
+            document.getElementById('triggerUsername').textContent = name.length > 10 ? name.slice(0,10)+'…' : name;
+        }
+
+        /* Enter to save username */
+        document.getElementById('usernameInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') saveUsername();
+        });
+
+        /* ── Keyboard close ── */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeProfile();
+        });
+
+        init();
+    </script>
+</body>
+</html>
