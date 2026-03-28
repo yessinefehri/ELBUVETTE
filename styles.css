@@ -771,3 +771,43 @@
         .profile-panel::-webkit-scrollbar { width: 4px; }
         .profile-panel::-webkit-scrollbar-track { background: transparent; }
         .profile-panel::-webkit-scrollbar-thumb { background: rgba(201,150,59,0.25); border-radius: 10px; }
+        /* ── Floating Images ── */
+        .floating-images {
+            position: fixed;
+            bottom: 20px;  /* distance par rapport au bas */
+            right: 20px;   /* distance par rapport à la droite */
+            width: 120px;  /* largeur totale du conteneur */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none; /* ne bloque pas les clics */
+            z-index: 1000;
+        }
+
+        .floating-images img {
+            width: 100%;
+            transform: translateX(150px) rotate(0deg);
+            opacity: 0;
+            animation: floatIn 6s ease-in-out infinite;
+        }
+
+        /* Décalages pour un effet continu */
+        .floating-images img:nth-child(1) { animation-delay: 0s; }
+        .floating-images img:nth-child(2) { animation-delay: 2s; }
+        .floating-images img:nth-child(3) { animation-delay: 4s; }
+
+        /* Animation */
+        @keyframes floatIn {
+            0% {
+                transform: translateX(150px) rotate(30deg);
+                opacity: 0;
+            }
+            50% {
+                transform: translateX(0px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(150px) rotate(-30deg);
+                opacity: 0;
+            }
+        }
