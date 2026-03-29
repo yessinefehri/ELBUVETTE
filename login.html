@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login – ELBUVETTE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+    <div class="suits-layer" id="suits-layer"></div>
+
+    <div class="cards-layer">
+        <div class="bg-card"><span class="card-black">♠</span></div>
+        <div class="bg-card"><span class="card-red">♥</span></div>
+        <div class="bg-card"><span class="card-black">♣</span></div>
+        <div class="bg-card"><span class="card-red">♦</span></div>
+        <div class="bg-card"><span class="card-black">♠</span></div>
+        <div class="bg-card"><span class="card-red">♥</span></div>
+        <div class="bg-card"><span class="card-black">♣</span></div>
+        <div class="bg-card"><span class="card-red">♦</span></div>
+        <div class="bg-card"><span class="card-black">♠</span></div>
+        <div class="bg-card"><span class="card-red">♦</span></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-wrap">
+            <div class="login-box" id="login-box">
+
+                <div class="login-box-shine"></div>
+                <div class="corner-flourish tl"></div>
+                <div class="corner-flourish tr"></div>
+                <div class="corner-flourish bl"></div>
+                <div class="corner-flourish br"></div>
+
+                <div class="login-header">
+                    <div class="suit-row">
+                        <span class="s-black">♠</span>
+                        <span class="s-red">♥</span>
+                        <span class="s-red">♦</span>
+                        <span class="s-black">♣</span>
+                    </div>
+                    <h1>Enter</h1>
+                    <p class="login-subtitle">The table awaits your return</p>
+                </div>
+
+                <div class="login-divider">
+                    <hr><span>✦ ✦ ✦</span><hr>
+                </div>
+
+                <form id="login-form" novalidate>
+
+                    <div class="login-field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email"
+                               placeholder="your@address.com">
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <input type="password" id="password" name="password"
+                                   placeholder="••••••••">
+                            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Show password">👁</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn"><span id="btn-text">Take Your Seat</span></button>
+                </form>
+
+                <div class="login-footer">
+                    <p>New to the table? <a href="signup.html">Join the game</a></p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+
+</body>
+</html>
