@@ -7,6 +7,83 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+
+    <style>
+    /* ══════════════════════════════
+       MULTI-TOURNAMENT BADGES STACK
+    ══════════════════════════════ */
+    #badges-stack {
+      position:fixed; bottom:24px; right:24px;
+      z-index:1000;
+      display:flex; flex-direction:column-reverse; gap:10px;
+      align-items:flex-end;
+    }
+
+    .tourney-badge {
+      display:none;
+      cursor:pointer;
+      flex-direction:row;
+      align-items:center;
+      gap:10px;
+      text-decoration:none;
+      background:linear-gradient(135deg,rgba(20,6,8,.97),rgba(35,12,14,.97));
+      border:1px solid rgba(201,150,59,.45);
+      border-radius:40px;
+      padding:6px 14px 6px 6px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 6px 24px rgba(0,0,0,.7);
+      animation:badgePop .5s cubic-bezier(.22,1,.36,1) both, badgePulse 2.5s ease-in-out infinite;
+      transition:box-shadow .2s, border-color .2s;
+      position:relative;
+    }
+    .tourney-badge.visible { display:flex; }
+    .tourney-badge:hover {
+      border-color:rgba(201,150,59,.8);
+      box-shadow:0 0 0 4px rgba(201,150,59,.1),0 8px 28px rgba(0,0,0,.8);
+    }
+
+    @keyframes badgePop {
+      from { transform:scale(.4) translateX(30px); opacity:0; }
+      to   { transform:scale(1)  translateX(0);    opacity:1; }
+    }
+    @keyframes badgePulse {
+      0%,100%{ box-shadow:0 0 0 0 rgba(201,150,59,.4),0 6px 24px rgba(0,0,0,.7); }
+      50%    { box-shadow:0 0 0 6px rgba(201,150,59,0),0 6px 24px rgba(0,0,0,.7); }
+    }
+
+    .badge-icon-ring {
+      width:36px; height:36px; border-radius:50%;
+      background:radial-gradient(circle, #22503a 0%, #0d2019 100%);
+      border:1px solid rgba(201,150,59,.5);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.1rem; flex-shrink:0;
+    }
+
+    .badge-info { display:flex; flex-direction:column; gap:1px; }
+    .badge-game-name {
+      font-family:'Cinzel Decorative',cursive; font-size:.65rem; color:var(--gold-light); letter-spacing:1px;
+    }
+    .badge-timer {
+      font-family:'Playfair Display',serif; font-size:.68rem; font-weight:700;
+      color:var(--cream-dark); opacity:.6; letter-spacing:1px;
+    }
+
+    .badge-tooltip {
+      position:absolute; bottom:calc(100% + 8px); right:0;
+      background:linear-gradient(135deg,rgba(20,6,8,.98),rgba(35,12,14,.98));
+      border:1px solid rgba(201,150,59,.35); border-radius:3px;
+      padding:10px 16px;
+      font-family:'IM Fell English',serif; font-size:.78rem;
+      color:var(--cream-dark); white-space:nowrap;
+      box-shadow:0 4px 20px rgba(0,0,0,.7);
+      opacity:0; pointer-events:none;
+      transform:translateY(4px);
+      transition:opacity .2s, transform .2s;
+      line-height:1.7;
+    }
+    .badge-tooltip strong { color:var(--gold-light); }
+    .tourney-badge:hover .badge-tooltip { opacity:1; transform:translateY(0); }
+    </style>
 </head>
 <body>
 
@@ -19,6 +96,53 @@
         </div>
         <span class="profile-trigger-name" id="triggerUsername">Ayari</span>
         <span class="profile-trigger-chevron" id="triggerChevron">▼</span>
+    </div>
+
+    <!-- ══════════════════════════════
+         BADGES STACK (4 tournois)
+    ══════════════════════════════ -->
+    <div id="badges-stack">
+
+      <!-- Grand Chkoba -->
+      <div class="tourney-badge" id="badge-gc" onclick="window.location.href='Tournois/grand-chkoba.html'" title="Grand Chkoba">
+        <div class="badge-tooltip" id="tooltip-gc">Chargement…</div>
+        <div class="badge-icon-ring">♦️</div>
+        <div class="badge-info">
+          <span class="badge-game-name">Grand Chkoba</span>
+          <span class="badge-timer" id="timer-gc">—</span>
+        </div>
+      </div>
+
+      <!-- Rami Open -->
+      <div class="tourney-badge" id="badge-ro" onclick="window.location.href='rami-open.html'" title="Rami Open">
+        <div class="badge-tooltip" id="tooltip-ro">Chargement…</div>
+        <div class="badge-icon-ring">♣️</div>
+        <div class="badge-info">
+          <span class="badge-game-name">Rami Open</span>
+          <span class="badge-timer" id="timer-ro">—</span>
+        </div>
+      </div>
+
+      <!-- Belote Cup -->
+      <div class="tourney-badge" id="badge-bc" onclick="window.location.href='belote-cup.html'" title="Belote Cup">
+        <div class="badge-tooltip" id="tooltip-bc">Chargement…</div>
+        <div class="badge-icon-ring">♠️</div>
+        <div class="badge-info">
+          <span class="badge-game-name">Belote Cup</span>
+          <span class="badge-timer" id="timer-bc">—</span>
+        </div>
+      </div>
+
+      <!-- EL-Buvette Classic -->
+      <div class="tourney-badge" id="badge-cl" onclick="window.location.href='elbuvette-classic.html'" title="EL-Buvette Classic">
+        <div class="badge-tooltip" id="tooltip-cl">Chargement…</div>
+        <div class="badge-icon-ring">⚔️</div>
+        <div class="badge-info">
+          <span class="badge-game-name">Classic</span>
+          <span class="badge-timer" id="timer-cl">—</span>
+        </div>
+      </div>
+
     </div>
 
     <!-- ══════════════════════════════
@@ -254,123 +378,74 @@
     </div>
 
     <!-- ══════════════════════════════
-         SCRIPT  (type="module" so we can use import)
-         Functions that need to be callable from HTML onclick=""
-         are explicitly assigned to window.*
+         PROFILE SCRIPT (module)
     ══════════════════════════════ -->
     <script type="module">
         import { Belote } from 'https://unpkg.com/belote@latest/dist/browser/belote-api.esm.js';
 
-        /* ════════════════════════════
-           BELOTE GAME
-        ════════════════════════════ */
         document.getElementById('beloteBtn').addEventListener('click', () => {
             const btn = document.getElementById('beloteBtn');
             btn.disabled = true;
             btn.querySelector('span').textContent = 'Chargement…';
-
             try {
                 const game = new Belote({ endValue: 501 });
-
-                game.addBot('Bot A', 1);
-                game.addBot('Bot B', 2);
-                game.addBot('Bot C', 1);
-                game.addBot('Bot D', 2);
-
-                game.on('gameStarted', () => console.log('Belote game started!'));
-                game.on('gameEnded', winner => console.log('Game ended!', winner));
-
+                game.addBot('Bot A', 1); game.addBot('Bot B', 2);
+                game.addBot('Bot C', 1); game.addBot('Bot D', 2);
+                game.on('gameStarted', () => console.log('Belote started!'));
+                game.on('gameEnded', w => console.log('Ended:', w));
                 game.startGame();
-            } catch (e) {
+            } catch(e) {
                 console.error('Belote init error:', e);
                 btn.disabled = false;
                 btn.querySelector('span').textContent = 'Lanci Torh';
             }
         });
 
-        /* ════════════════════════════
-           STATE
-        ════════════════════════════ */
         const state = {
-            username: (() => { try { return localStorage.getItem('buvette_username') || 'Ayari'; } catch { return 'Ayari'; } })(),
-            avatarSrc: (() => { try { return localStorage.getItem('buvette_avatar') || null; } catch { return null; } })(),
-            scores: { chkoba: 1240, rami: 870, belote: 2010 }
+            username:  (() => { try { return localStorage.getItem('buvette_username')||'Ayari'; } catch { return 'Ayari'; } })(),
+            avatarSrc: (() => { try { return localStorage.getItem('buvette_avatar')||null; }     catch { return null; } })(),
+            scores: { chkoba:1240, rami:870, belote:2010 }
         };
 
-        /* ════════════════════════════
-           PROFILE PANEL
-        ════════════════════════════ */
         function toggleProfile() {
-            const panel   = document.getElementById('profilePanel');
-            const overlay = document.getElementById('profileOverlay');
-            const trigger = document.getElementById('profileTrigger');
-
-            if (panel.classList.contains('open')) {
-                closeProfile();
-            } else {
-                panel.classList.add('open');
-                overlay.classList.add('visible');
-                trigger.classList.add('open');
-                animateBars();
-            }
+            const panel=document.getElementById('profilePanel'), overlay=document.getElementById('profileOverlay'), trigger=document.getElementById('profileTrigger');
+            if (panel.classList.contains('open')) { closeProfile(); }
+            else { panel.classList.add('open'); overlay.classList.add('visible'); trigger.classList.add('open'); animateBars(); }
         }
-
         function closeProfile() {
             document.getElementById('profilePanel').classList.remove('open');
             document.getElementById('profileOverlay').classList.remove('visible');
             document.getElementById('profileTrigger').classList.remove('open');
         }
-
-        /* ════════════════════════════
-           SCORE BARS
-        ════════════════════════════ */
         function animateBars() {
             const max = Math.max(...Object.values(state.scores));
             setTimeout(() => {
-                document.getElementById('bar-chkoba').style.width = (state.scores.chkoba / max * 100) + '%';
-                document.getElementById('bar-rami').style.width   = (state.scores.rami   / max * 100) + '%';
-                document.getElementById('bar-belote').style.width = (state.scores.belote / max * 100) + '%';
+                document.getElementById('bar-chkoba').style.width = (state.scores.chkoba/max*100)+'%';
+                document.getElementById('bar-rami').style.width   = (state.scores.rami/max*100)+'%';
+                document.getElementById('bar-belote').style.width = (state.scores.belote/max*100)+'%';
             }, 80);
         }
-
-        /* ════════════════════════════
-           AVATAR
-        ════════════════════════════ */
         function handleAvatarChange(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+            const file = e.target.files[0]; if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(ev) {
+            reader.onload = ev => {
                 const src = ev.target.result;
                 try { localStorage.setItem('buvette_avatar', src); } catch {}
-                state.avatarSrc = src;
-                applyAvatar(src);
+                state.avatarSrc = src; applyAvatar(src);
             };
             reader.readAsDataURL(file);
         }
-
         function applyAvatar(src) {
-            const panelInner = document.getElementById('panelAvatarInner');
-            panelInner.innerHTML = `<img src="${src}" alt="avatar">`;
-            panelInner.style.background = 'none';
-
-            const triggerInner = document.getElementById('triggerAvatarInner');
-            triggerInner.innerHTML = `<img src="${src}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+            const p = document.getElementById('panelAvatarInner');
+            p.innerHTML = `<img src="${src}" alt="avatar">`; p.style.background = 'none';
+            const t = document.getElementById('triggerAvatarInner');
+            t.innerHTML = `<img src="${src}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
         }
-
-        /* ════════════════════════════
-           USERNAME
-        ════════════════════════════ */
         function toggleUsernameEdit() {
-            const wrap  = document.getElementById('usernameEditWrap');
-            const input = document.getElementById('usernameInput');
+            const wrap=document.getElementById('usernameEditWrap'), input=document.getElementById('usernameInput');
             const visible = wrap.classList.toggle('visible');
-            if (visible) {
-                input.value = state.username === 'Ayari' ? '' : state.username;
-                input.focus();
-            }
+            if (visible) { input.value = state.username==='Ayari'?'':state.username; input.focus(); }
         }
-
         function saveUsername() {
             const val = document.getElementById('usernameInput').value.trim();
             if (!val) return;
@@ -379,37 +454,76 @@
             applyUsername(val);
             document.getElementById('usernameEditWrap').classList.remove('visible');
         }
-
         function applyUsername(name) {
-            document.getElementById('panelUsername').textContent = name;
-            document.getElementById('triggerUsername').textContent = name.length > 10 ? name.slice(0, 10) + '…' : name;
+            document.getElementById('panelUsername').textContent   = name;
+            document.getElementById('triggerUsername').textContent = name.length>10 ? name.slice(0,10)+'…' : name;
         }
 
-        /* ════════════════════════════
-           EXPOSE TO WINDOW
-           (needed because onclick="" in HTML
-           can't see module-scoped functions)
-        ════════════════════════════ */
         window.toggleProfile      = toggleProfile;
         window.closeProfile       = closeProfile;
         window.handleAvatarChange = handleAvatarChange;
         window.toggleUsernameEdit = toggleUsernameEdit;
         window.saveUsername       = saveUsername;
 
-        /* ════════════════════════════
-           KEYBOARD + INIT
-        ════════════════════════════ */
-        document.getElementById('usernameInput').addEventListener('keydown', e => {
-            if (e.key === 'Enter') saveUsername();
-        });
+        document.getElementById('usernameInput').addEventListener('keydown', e => { if(e.key==='Enter') saveUsername(); });
+        document.addEventListener('keydown', e => { if(e.key==='Escape') closeProfile(); });
 
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') closeProfile();
-        });
-
-        // Init
         applyUsername(state.username);
         if (state.avatarSrc) applyAvatar(state.avatarSrc);
     </script>
+
+    <!-- ══════════════════════════════
+         BADGES SCRIPT — multi-tournoi
+    ══════════════════════════════ -->
+    <script>
+    (function initAllBadges() {
+      const D=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
+      const M=["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+      function fmt(d) {
+        const h=String(d.getHours()).padStart(2,"0"), m=String(d.getMinutes()).padStart(2,"0");
+        return `${D[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]} · ${h}:${m}`;
+      }
+      function pad(n) { return String(n).padStart(2,"0"); }
+      function countdown(dt) {
+        const diff = dt - Date.now();
+        if (diff <= 0) return "C'est l'heure !";
+        const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+        return (d>0?d+"j ":"")+pad(h)+":"+pad(m)+":"+pad(s);
+      }
+
+      const configs = [
+        { lsKey:"gc_registration", badgeId:"badge-gc", timerId:"timer-gc", tooltipId:"tooltip-gc", game:"Grand Chkoba" },
+        { lsKey:"ro_registration", badgeId:"badge-ro", timerId:"timer-ro", tooltipId:"tooltip-ro", game:"Rami Open"    },
+        { lsKey:"bc_registration", badgeId:"badge-bc", timerId:"timer-bc", tooltipId:"tooltip-bc", game:"Belote Cup"   },
+        { lsKey:"cl_registration", badgeId:"badge-cl", timerId:"timer-cl", tooltipId:"tooltip-cl", game:"Classic"      },
+      ];
+
+      configs.forEach(cfg => {
+        const saved = localStorage.getItem(cfg.lsKey);
+        if (!saved) return;
+        let data;
+        try { data = JSON.parse(saved); } catch { return; }
+        const dt = new Date(data.datetime);
+        if (!dt || dt <= new Date()) { localStorage.removeItem(cfg.lsKey); return; }
+
+        const badge   = document.getElementById(cfg.badgeId);
+        const timerEl = document.getElementById(cfg.timerId);
+        const tooltip = document.getElementById(cfg.tooltipId);
+
+        const extraLine = data.partner
+          ? `<span style="opacity:.6;font-style:italic;">Équipe : <strong>${data.partner}</strong></span><br>`
+          : data.opponent
+          ? `<span style="opacity:.6;font-style:italic;">vs <strong>${data.opponent}</strong></span><br>`
+          : "";
+
+        tooltip.innerHTML = `<strong>${data.name}</strong> — ${cfg.game}<br>📅 ${fmt(dt)}<br>${extraLine}`;
+        badge.classList.add("visible");
+
+        setInterval(() => { timerEl.textContent = countdown(dt); }, 1000);
+        timerEl.textContent = countdown(dt);
+      });
+    })();
+    </script>
+
 </body>
 </html>
