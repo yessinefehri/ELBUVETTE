@@ -23,6 +23,26 @@
             background-color: #8c2c16;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='72'%3E%3Crect width='168' height='72' fill='%23b5a080'/%3E%3Crect x='1' y='1' width='80' height='32' fill='%23a33520'/%3E%3Crect x='85' y='1' width='80' height='32' fill='%239b2f1a'/%3E%3Crect x='-41' y='37' width='80' height='32' fill='%23a83c22'/%3E%3Crect x='43' y='37' width='80' height='32' fill='%239e3118'/%3E%3Crect x='127' y='37' width='80' height='32' fill='%23a63a1f'/%3E%3Crect x='1' y='1' width='80' height='4' fill='rgba(255,255,255,0.05)'/%3E%3Crect x='85' y='1' width='80' height='4' fill='rgba(255,255,255,0.03)'/%3E%3Crect x='43' y='37' width='80' height='4' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
             background-size: 168px 72px;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        body.light-mode {
+            --burgundy: #a13243;
+            --deep-red: #bb3b4b;
+            --brick: #b8432a;
+            --mortar: #e5ccb4;
+            --gold: #b37e22;
+            --gold-light: #c9963b;
+            --cream: #381a1d;
+            --cream-dark: #5c2d33;
+            --dark: #fbf5eb;
+            --smoke: #eadecc;
+            --felt: #2e664a;
+            --panel-bg: rgba(250, 240, 226, 0.95);
+            
+            color: var(--cream);
+            background-color: #eddeca;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='72'%3E%3Crect width='168' height='72' fill='%23e4d4be'/%3E%3Crect x='1' y='1' width='80' height='32' fill='%23d8c4ab'/%3E%3Crect x='85' y='1' width='80' height='32' fill='%23d1bc9f'/%3E%3Crect x='-41' y='37' width='80' height='32' fill='%23decab1'/%3E%3Crect x='43' y='37' width='80' height='32' fill='%23d0bb9f'/%3E%3Crect x='127' y='37' width='80' height='32' fill='%23d6c1a7'/%3E%3Crect x='1' y='1' width='80' height='4' fill='rgba(255,255,255,0.6)'/%3E%3Crect x='85' y='1' width='80' height='4' fill='rgba(255,255,255,0.4)'/%3E%3Crect x='43' y='37' width='80' height='4' fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E");
         }
 
         .container {
