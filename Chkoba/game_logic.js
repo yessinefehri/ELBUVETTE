@@ -112,8 +112,8 @@ export function renderTable(onTable){
 };
 
 export function winCondition(n1, n2){
-    if (n1 >= 11){
-        if (n2 < 11){
+    if (n1 >= 4){
+        if (n2 < 4){
             return 1;
         }
         else if (n1-n2 < 2 && n2-n1 < 2){
@@ -123,7 +123,7 @@ export function winCondition(n1, n2){
             return 1;
         }
     }
-    else if (n2 >= 11){
+    else if (n2 >= 4){
         return n2;
     }
     else{

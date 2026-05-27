@@ -24,6 +24,89 @@ shuffle(pile);
 while (onTable.length < 4 && pile.length) {
     onTable.push(pile.pop());
 }
+ 
+function updateStreak(won) {
+    fetch("../update_streak.php", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ won })
+    }); // no .then(), no await — just fire and forget
+}
+
+function showEndScreen(message) {
+    const overlay = document.createElement("div");
+    overlay.id = "end-screen";
+
+    overlay.style.position = "fixed";
+    overlay.style.top = "0";
+    overlay.style.left = "0";
+    overlay.style.width = "100%";
+    overlay.style.height = "100%";
+    overlay.style.background = "rgba(0, 0, 0, 0.6)";
+    overlay.style.display = "flex";
+    overlay.style.justifyContent = "center";
+    overlay.style.alignItems = "center";
+    overlay.style.zIndex = "9999";
+
+    const box = document.createElement("div");
+    box.style.width = "320px";
+    box.style.padding = "25px";
+    box.style.borderRadius = "16px";
+    box.style.background = "#1e1e1e";
+    box.style.color = "white";
+    box.style.textAlign = "center";
+    box.style.boxShadow = "0 10px 30px rgba(0,0,0,0.5)";
+    box.style.fontFamily = "Arial, sans-serif";
+
+    box.innerHTML = `
+        <h2 style="margin-bottom: 10px;">Game Over</h2>
+        <p style="margin-bottom: 15px;">${message}</p>
+        
+        <p id="streak-info" style="margin-bottom: 20px; font-size: 14px; opacity: 0.8;"></p>
+
+        <button id="play-again"
+            style="
+                padding: 10px 15px;
+                margin: 5px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                background: #4caf50;
+                color: white;
+                font-weight: bold;
+            ">
+            Play Again
+        </button>
+
+        <button id="go-home"
+            style="
+                padding: 10px 15px;
+                margin: 5px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                background: #f44336;
+                color: white;
+                font-weight: bold;
+            ">
+            Home
+        </button>
+    `;
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    document.getElementById("play-again").onclick = () => {
+        overlay.remove();
+        location.reload();
+        return;
+    };
+
+    document.getElementById("go-home").onclick = () => {
+        window.location.href = "../home.html";
+    };
+} 
 
 function botTurn(x) {
     if (myPile.length > 0) {   
@@ -249,16 +332,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert(`round Score: \n You: ${yourRoundScore} - Bot ${myRoundScore}`);
                     heading.textContent = `You: ${yourFinalScore} - Bot: ${myFinalScore}`;
                     let winning = winCondition(yourFinalScore, myFinalScore);
-                    if(winning > 0){
-                        if (winning === 1){
-                            alert("congrats, you win.");
-                        }
-                        else{
-                            alert("the bot wins! good luck next time");
-                        }
-                        location.reload();
+                    if (winning > 0) {
+
+                        const playerWon = (winning === 1);
+                                            
+                        const winnerText = playerWon
+                            ? "🎉 You win the game!"
+                            : "🤖 Bot wins the game!";
+
+                        
+                        updateStreak(playerWon);
+                        showEndScreen(winnerText);
                         return;
-                    }
+}
                     const allSelectedDivs = document.querySelectorAll('.card');
                     allSelectedDivs.forEach(div => div.remove());
                     pile = structuredClone(ref);

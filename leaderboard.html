@@ -42,32 +42,7 @@
                 <div class="card">
                     <div class="card-icon-wrap">♦️</div>
                     <h3>Chkoba</h3>
-                    <ul class="leaderboard-list">
-                        <li>
-                            <span class="rank gold-rank">🥇</span>
-                            <span class="player-name">Ayari</span>
-                            <span class="player-score">4 820 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank silver-rank">🥈</span>
-                            <span class="player-name">Benaziza</span>
-                            <span class="player-score">4 105 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank bronze-rank">🥉</span>
-                            <span class="player-name">Fehri</span>
-                            <span class="player-score">3 740 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">4</span>
-                            <span class="player-name">Chaibi</span>
-                            <span class="player-score">3 210 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">5</span>
-                            <span class="player-name">Somai</span>
-                            <span class="player-score">2 980 pts</span>
-                        </li>
+                    <ul class="leaderboard-list" id="leaderboard-list">
                     </ul>
                     <button class="btn"><span>Full Rankings</span></button>
                 </div>
@@ -148,5 +123,84 @@
             <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
         </footer>
     </div>
+    <script>
+        function loadLeaderboard() {
+            fetch("leaderboard.php", {
+                credentials: "include"
+            })
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("leaderboard-list");
+                if (!list) return;
+
+                list.innerHTML = "";
+
+                data.forEach((user, index) => {
+                    let rankIcon = index + 1;
+
+                    if (index === 0) rankIcon = "🥇";
+                    if (index === 1) rankIcon = "🥈";
+                    if (index === 2) rankIcon = "🥉";
+
+                    const li = document.createElement("li");
+
+                    li.innerHTML = `
+                        <span class="rank">${rankIcon}</span>
+                        <span class="player-name">${user.username}</span>
+                        <span class="player-score">${user.best_streak} streak</span>
+                    `;
+
+                    list.appendChild(li);
+                });
+            })
+            .catch(err => console.log("Leaderboard error:", err));
+        }
+        
+        let showingFull = false;
+
+        function loadLeaderboard(full = false) {
+            fetch(`leaderboard.php?full=${full ? 1 : 0}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById("leaderboard-list");
+                    if (!list) return;
+
+                    list.innerHTML = "";
+
+                    data.forEach((user, index) => {
+                        let rankIcon = index + 1;
+
+                        if (!full) {
+                            if (index === 0) rankIcon = "🥇";
+                            else if (index === 1) rankIcon = "🥈";
+                            else if (index === 2) rankIcon = "🥉";
+                        }
+
+                        const li = document.createElement("li");
+
+                        li.innerHTML = `
+                            <span class="rank">${rankIcon}</span>
+                            <span class="player-name">${user.username}</span>
+                            <span class="player-score">${user.best_streak} streak</span>
+                        `;
+
+                        list.appendChild(li);
+                    });
+                });
+        }
+
+        document.querySelector(".btn").addEventListener("click", () => {
+            showingFull = !showingFull;
+
+            loadLeaderboard(showingFull);
+
+            document.querySelector(".btn span").textContent =
+                showingFull ? "Top 5" : "Full Rankings";
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadLeaderboard();
+        });
+    </script>
 </body>
 </html>

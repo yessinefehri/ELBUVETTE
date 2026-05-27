@@ -217,13 +217,13 @@
             <div class="streaks-grid">
                 <div class="streak-card streak-active">
                     <span class="streak-flame">🔥</span>
-                    <span class="streak-number">7</span>
-                    <span class="streak-label">Jours consécutifs</span>
+                    <span class="streak-number" id="current-streak">0</span>
+                    <span class="streak-label">Current Streak</span>
                 </div>
                 <div class="streak-card streak-active">
                     <span class="streak-flame">⚡</span>
-                    <span class="streak-number">5</span>
-                    <span class="streak-label">Victoires d'affilée</span>
+                    <span class="streak-number" id="best-streak">0</span>
+                    <span class="streak-label">Best Streak</span>
                 </div>
                 <div class="streak-card">
                     <span class="streak-flame">🌙</span>
@@ -476,6 +476,29 @@
          BADGES SCRIPT — multi-tournoi
     ══════════════════════════════ -->
     <script>
+        function loadStreak() {
+            fetch("get_streak.php", {
+                credentials: "include"
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data.error) {
+                    console.log("Streak error:", data.error);
+                    return;
+                }
+
+                const current = document.getElementById("current-streak");
+                const best = document.getElementById("best-streak");
+
+                if (current) current.textContent = data.streak;
+                if (best) best.textContent = data.best_streak;
+            })
+            .catch(err => {
+                console.log("Failed to load streak:", err);
+            });
+        }
+
     (function initAllBadges() {
       const D=["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"];
       const M=["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
@@ -523,7 +546,10 @@
         timerEl.textContent = countdown(dt);
       });
     })();
+    loadStreak();
     </script>
+
+    
 
 </body>
 </html>

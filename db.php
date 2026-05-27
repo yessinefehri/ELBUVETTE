@@ -2,7 +2,7 @@
 $host = '127.0.0.1';
 $db = 'elbuvette_db';
 $user = 'root';
-$pass = 'Amine123'; // Default XAMPP password is empty
+$pass = ''; 
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
