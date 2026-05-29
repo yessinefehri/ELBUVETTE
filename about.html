@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EL-BUVETTE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        /* Styles spécifiques à la page About Us */
+        .about-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .team-title {
+            font-family: 'Cinzel Decorative', cursive;
+            color: #c9963b; /* Ton doré */
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .team-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .team-card {
+            background: linear-gradient(135deg, rgba(20,6,8,.97), rgba(35,12,14,.97));
+            border: 1px solid rgba(201,150,59,.3);
+            border-radius: 12px;
+            padding: 20px;
+            width: 220px;
+            box-shadow: 0 6px 24px rgba(0,0,0,.6);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(201,150,59,0.8);
+        }
+
+        /* ═══════════════════════════════════════
+           EFFET PHOTO : NOIR & BLANC -> COULEUR
+           ═══════════════════════════════════════ */
+        .avatar-container {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            border: 2px solid rgba(201,150,59,0.5);
+            overflow: hidden;
+            background: #140608;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .member-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Par défaut : Noir et Blanc */
+            filter: grayscale(100%);
+            transition: filter 0.4s ease, transform 0.4s ease;
+        }
+
+        /* Devient en couleur au survol (PC) OU quand on clique/tape dessus (Mobile) */
+        .team-card:hover .member-photo,
+        .team-card:active .member-photo {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        .member-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: #f5f2eb; /* Couleur crème */
+            margin: 10px 0 5px 0;
+            font-weight: 700;
+        }
+
+        .member-role {
+            font-family: 'IM Fell English', serif;
+            font-size: 0.85rem;
+            color: #c9963b;
+            opacity: 0.8;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="divider">
+                <span>✦</span>
+            </div>
+            <div class="logo">EL‑<span>BUVETTE</span></div>
+            <div class="divider">
+                <span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span>
+            </div>
+            <nav>
+                <a href="home.html">Home</a>
+                <a href="tournaments.html">Tournaments</a>
+                <a href="leaderboard.html">Leaderboard</a>
+                <a href="about.html">About Us</a>
+            </nav>
+        </header>
+
+        <main class="about-container">
+            <h1 class="team-title">The Founders</h1>
+            
+            <div class="team-grid">
+                
+                <div class="team-card">
+                    <div class="avatar-container">
+                        <img src="images/ayari.jpg" alt="Ayari" class="member-photo" onerror="this.src='https://placehold.co/150/140608/c9963b?text=🃏'">
+                    </div>
+                    <div class="member-name">Ayari</div>
+                    <div class="member-role">Co-Founder & Chkobiste</div>
+                </div>
+
+                <div class="team-card">
+                    <div class="avatar-container">
+                        <img src="images/chaibi.jpg" alt="Chaibi" class="member-photo" onerror="this.src='https://placehold.co/150/140608/c9963b?text=🃏'">
+                    </div>
+                    <div class="member-name">Chaibi</div>
+                    <div class="member-role">Co-Founder</div>
+                </div>
+
+                <div class="team-card">
+                    <div class="avatar-container">
+                        <img src="images/somai.jpg" alt="Somai" class="member-photo" onerror="this.src='https://placehold.co/150/140608/c9963b?text=🃏'">
+                    </div>
+                    <div class="member-name">Somai</div>
+                    <div class="member-role">Co-Founder</div>
+                </div>
+
+                <div class="team-card">
+                    <div class="avatar-container">
+                        <img src="images/benaziza.jpg" alt="Benaziza" class="member-photo" onerror="this.src='https://placehold.co/150/140608/c9963b?text=🃏'">
+                    </div>
+                    <div class="member-name">Benaziza</div>
+                    <div class="member-role">Co-Founder</div>
+                </div>
+
+                <div class="team-card">
+                    <div class="avatar-container">
+                        <img src="images/fehri.jpg" alt="Fehri" class="member-photo" onerror="this.src='https://placehold.co/150/140608/c9963b?text=🃏'">
+                    </div>
+                    <div class="member-name">Fehri</div>
+                    <div class="member-role">Co-Founder</div>
+                </div>
+
+            </div>
+        </main>
+
+        <footer>
+            <span class="footer-mark">— ✦ —</span>
+            <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
+        </footer>
+    </div>
+
+</body>
+</html>
