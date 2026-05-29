@@ -1,8 +1,21 @@
 <?php
-$host = '127.0.0.1';
-$db = 'elbuvette_db';
-$user = 'root';
-$pass = ''; 
+// Detect if running locally on XAMPP or live on hosting
+$is_localhost = in_array($_SERVER['REMOTE_ADDR'], ['127.0.0.1', '::1']) || ($_SERVER['HTTP_HOST'] ?? '') === 'localhost';
+
+if ($is_localhost) {
+    // Local XAMPP Database Settings
+    $host = '127.0.0.1';
+    $db = 'elbuvette_db';
+    $user = 'root';
+    $pass = 'Amine123';
+} else {
+    // Live InfinityFree Database Settings
+    $host = 'sql109.infinityfree.com';
+    $db = 'if0_42041579_elbuvette_db';
+    $user = 'if0_42041579';
+    $pass = 'abT0n5eAcOQlDs'; // <-- Replace this with your actual vPanel password
+}
+
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
@@ -15,9 +28,6 @@ $options = [
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (\PDOException $e) {
-    if ($e->getCode() == 1049) {
-        die("Error: Database 'elbuvette_db' does not exist. Please import setup.sql using phpMyAdmin.");
-    }
     throw new \PDOException($e->getMessage(), (int) $e->getCode());
 }
 ?>

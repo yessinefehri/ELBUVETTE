@@ -1,0 +1,105 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstset{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    showstringspaces=false,
+    language=css
+}
+
+\title{Comprehensive CSS Architecture and Styling Documentation}
+\author{El Buvette Engineering}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction to the Styling Ecosystem}
+Cascading Style Sheets (CSS) form the presentation layer of the El Buvette application. Our architecture completely decouples structural markup (HTML) from visual presentation. This separation of concerns ensures that the application is maintainable, scalable, and responsive across various device form factors.
+
+The browser downloads the CSS, parses it, and constructs the CSS Object Model (CSSOM). The CSSOM is then merged with the DOM to create the Render Tree, which the browser uses to calculate the exact layout geometries and paint pixels to the screen.
+
+\section{Modern Layout Systems: Flexbox and Grid}
+Traditional CSS relied heavily on floats and explicit positioning, which were brittle and prone to breaking on different screen sizes. Our application relies on the modern, robust specifications of CSS Flexible Box Layout (Flexbox) and CSS Grid Layout.
+
+\subsection{Flexbox for One-Dimensional Layouts}
+Flexbox is utilized for aligning items in a single axis (either horizontally or vertically) and distributing space dynamically. It is heavily used in our navigation bars and component alignment.
+
+\begin{lstlisting}
+.main-navigation ul {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item \texttt{display: flex} establishes a new flex formatting context for the \texttt{<ul>} element. The immediate children (\texttt{<li>}) become flex items.
+    \item \texttt{flex-direction: row} explicitly instructs the layout engine to place items horizontally along the main axis.
+    \item \texttt{justify-content: space-between} calculates the remaining free space on the main axis and distributes it evenly between the items, pushing the first and last items to the edges.
+    \item \texttt{align-items: center} aligns the items vertically along the cross axis, ensuring the text baselines or element centers are perfectly aligned regardless of individual heights.
+\end{itemize}
+
+\subsection{CSS Grid for Two-Dimensional Layouts}
+For complex, full-page layouts such as the tournament dashboard or leaderboard, CSS Grid is employed. It allows simultaneous control over columns and rows.
+
+\begin{lstlisting}
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item \texttt{grid-template-columns} defines the track sizing. 
+    \item \texttt{repeat(auto-fit, ...)} instructs the browser's layout engine to automatically create as many columns as will fit into the viewport.
+    \item \texttt{minmax(300px, 1fr)} is the mathematical constraint: a column will never shrink below \texttt{300px}. If extra space is available, each column will take \texttt{1fr} (one fraction of the available free space), distributing it equally. This creates a deeply fluid, responsive layout without relying on rigid media queries.
+\end{itemize}
+
+\section{Visual Aesthetics: Variables and Glassmorphism}
+To ensure consistency across the application, we utilize CSS Custom Properties (Variables) defined at the root scope.
+
+\begin{lstlisting}
+:root {
+    --primary-color: #2c3e50;
+    --accent-color: #e74c3c;
+    --background-blur: blur(10px);
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: var(--background-blur);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The browser registers variables on the pseudo-class \texttt{:root}, making them accessible globally throughout the CSSOM.
+    \item The \texttt{.glass-panel} utilizes \texttt{rgba} for a semi-transparent background.
+    \item The critical property, \texttt{backdrop-filter}, commands the browser's compositing engine to apply a Gaussian blur algorithm to the pixels strictly behind the element, achieving a modern "glassmorphism" effect. This is highly hardware-accelerated.
+\end{itemize}
+
+\section{Conclusion and Next Steps}
+By adhering to these rigorous styling principles, the application guarantees an optimal visual delivery. As we migrate to Symfony, this CSS architecture remains untouched. Symfony's Asset component will simply serve these static CSS files, while Twig will dynamically inject the necessary class names into the HTML, preserving our exact layout logic.
+
+\end{document}

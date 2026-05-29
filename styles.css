@@ -3,22 +3,22 @@
             --deep-red: #8b1a22;
             --brick: #a0341e;
             --mortar: #c8b49a;
-            --gold: #c9963b;
-            --gold-light: #e8c06a;
-            --cream: #f5ead8;
-            --cream-dark: #d9c4a0;
-            --dark: #120608;
-            --smoke: #1e0a0c;
+            --gold: #d4a350;
+            --gold-light: #f5d491;
+            --cream: #fdf5e6;
+            --cream-dark: #e8d8c3;
+            --dark: #0a0405;
+            --smoke: #140709;
             --felt: #1a3a2a;
-            --panel-bg: rgba(14,4,5,0.97);
+            --panel-bg: rgba(14, 4, 5, 0.65);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        html, body { min-height: 100%; }
+        html, body { min-height: 100vh; }
 
         body {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             color: var(--cream);
             background-color: #8c2c16;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='72'%3E%3Crect width='168' height='72' fill='%23b5a080'/%3E%3Crect x='1' y='1' width='80' height='32' fill='%23a33520'/%3E%3Crect x='85' y='1' width='80' height='32' fill='%239b2f1a'/%3E%3Crect x='-41' y='37' width='80' height='32' fill='%23a83c22'/%3E%3Crect x='43' y='37' width='80' height='32' fill='%239e3118'/%3E%3Crect x='127' y='37' width='80' height='32' fill='%23a63a1f'/%3E%3Crect x='1' y='1' width='80' height='4' fill='rgba(255,255,255,0.05)'/%3E%3Crect x='85' y='1' width='80' height='4' fill='rgba(255,255,255,0.03)'/%3E%3Crect x='43' y='37' width='80' height='4' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
@@ -106,7 +106,7 @@
         }
 
         .profile-trigger-name {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.82rem;
             letter-spacing: 2px;
             color: var(--cream-dark);
@@ -141,7 +141,6 @@
             pointer-events: all;
         }
 
-        /* ── Profile Panel ── */
         .profile-panel {
             position: fixed;
             top: 0;
@@ -150,13 +149,15 @@
             max-width: 95vw;
             height: 100vh;
             background: var(--panel-bg);
-            border-left: 1px solid rgba(201,150,59,0.2);
+            backdrop-filter: blur(16px);
+            border-left: 1px solid rgba(212, 163, 80, 0.2);
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.7);
             z-index: 999;
             transform: translateX(100%);
-            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.35, 1);
             overflow-y: auto;
             scrollbar-width: thin;
-            scrollbar-color: rgba(201,150,59,0.3) transparent;
+            scrollbar-color: rgba(212, 163, 80, 0.4) transparent;
         }
 
         .profile-panel.open {
@@ -306,7 +307,7 @@
             border: 1px solid rgba(201,150,59,0.4);
             border-radius: 2px;
             color: var(--cream);
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.85rem;
             padding: 5px 10px;
             letter-spacing: 1px;
@@ -320,7 +321,7 @@
             background: transparent;
             border: 1px solid var(--gold);
             color: var(--gold);
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.7rem;
             letter-spacing: 2px;
             padding: 5px 10px;
@@ -371,6 +372,36 @@
             flex: 1;
             height: 1px;
             background: linear-gradient(90deg, rgba(201,150,59,0.3), transparent);
+        }
+
+        /* ── Wallet ── */
+        .wallet-card {
+            background: linear-gradient(135deg, rgba(212, 163, 80, 0.1), rgba(212, 163, 80, 0.02));
+            border: 1px solid rgba(212, 163, 80, 0.3);
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: inset 0 2px 10px rgba(212, 163, 80, 0.05), 0 4px 15px rgba(0,0,0,0.4);
+            margin-bottom: 8px;
+        }
+
+        .wallet-balance {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            text-shadow: 0 0 20px rgba(212, 163, 80, 0.5);
+            line-height: 1;
+        }
+
+        .wallet-label {
+            font-family: 'Inter', sans-serif;
+            
+            font-size: 0.8rem;
+            color: var(--gold);
+            opacity: 0.8;
+            margin-top: 6px;
+            letter-spacing: 2px;
         }
 
         /* ── Game Scores ── */
@@ -478,9 +509,9 @@
         }
 
         .streak-label {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.68rem;
-            font-style: italic;
+            
             color: var(--cream-dark);
             opacity: 0.55;
             margin-top: 3px;
@@ -529,9 +560,9 @@
         .award-icon { font-size: 1.5rem; }
 
         .award-name {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.6rem;
-            font-style: italic;
+            
             color: var(--cream-dark);
             text-align: center;
             opacity: 0.7;
@@ -558,9 +589,9 @@
             background: rgba(14,4,5,0.95);
             border: 1px solid rgba(201,150,59,0.3);
             color: var(--cream-dark);
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.65rem;
-            font-style: italic;
+            
             padding: 4px 8px;
             white-space: nowrap;
             border-radius: 2px;
@@ -610,7 +641,7 @@
         }
 
         nav a {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             color: var(--cream-dark);
             margin: 0 18px;
             text-decoration: none;
@@ -637,12 +668,12 @@
 
         .section-title h1 {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
             font-weight: 900;
-            letter-spacing: 8px;
+            letter-spacing: 12px;
             text-transform: uppercase;
             color: var(--cream);
-            text-shadow: 0 2px 20px rgba(0,0,0,0.7);
+            text-shadow: 0 4px 24px rgba(0,0,0,0.8), 0 0 10px rgba(212, 163, 80, 0.2);
         }
 
         .section-title h1::after {
@@ -657,21 +688,22 @@
         /* ── Game Cards ── */
         .games {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 24px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            margin-bottom: 40px;
         }
 
         .card {
-            background: linear-gradient(160deg, rgba(35,12,14,0.92) 0%, rgba(20,6,8,0.96) 100%);
-            border: 1px solid rgba(201,150,59,0.25);
-            border-radius: 4px;
-            padding: 36px 28px 32px;
+            background: rgba(14, 4, 5, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 163, 80, 0.15);
+            border-radius: 8px;
+            padding: 40px 28px 36px;
             text-align: center;
             position: relative;
             overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.35, 1), box-shadow 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
         }
 
         .card::before, .card::after {
@@ -686,9 +718,10 @@
         .card::after  { bottom: 10px; right: 14px; }
 
         .card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(201,150,59,0.55);
-            box-shadow: 0 16px 56px rgba(0,0,0,0.7), 0 0 28px rgba(201,150,59,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+            transform: translateY(-8px);
+            background: rgba(20, 6, 8, 0.65);
+            border-color: rgba(212, 163, 80, 0.4);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 30px rgba(212, 163, 80, 0.15), inset 0 1px 0 rgba(255,255,255,0.12);
         }
 
         .card:hover::before, .card:hover::after { opacity: 0.8; }
@@ -722,8 +755,8 @@
         }
 
         .card p {
-            font-family: 'IM Fell English', serif;
-            font-style: italic;
+            font-family: 'Inter', sans-serif;
+            
             color: var(--cream-dark);
             font-size: 0.9rem;
             opacity: 0.65;
@@ -736,16 +769,18 @@
             background: transparent;
             color: var(--gold);
             border: 1px solid var(--gold);
-            padding: 11px 28px;
-            border-radius: 2px;
+            padding: 12px 32px;
+            border-radius: 4px;
             cursor: pointer;
-            font-family: 'IM Fell English', serif;
-            font-size: 0.78rem;
-            letter-spacing: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: bold;
+            letter-spacing: 5px;
             text-transform: uppercase;
-            transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.35, 1);
             position: relative;
             overflow: hidden;
+            box-shadow: 0 0 10px rgba(212, 163, 80, 0.05);
         }
 
         .btn::before {
@@ -760,7 +795,12 @@
         }
 
         .btn:hover::before { transform: scaleX(1); }
-        .btn:hover { color: var(--dark); box-shadow: 0 0 20px rgba(201,150,59,0.3); }
+        .btn:hover { 
+            color: var(--dark); 
+            box-shadow: 0 0 24px rgba(212, 163, 80, 0.5), 0 0 8px rgba(212, 163, 80, 0.3);
+            border-color: var(--gold-light);
+            transform: scale(1.02);
+        }
         .btn span { position: relative; z-index: 1; }
 
         footer {
@@ -771,7 +811,7 @@
         }
 
         footer p {
-            font-family: 'IM Fell English', serif;
+            font-family: 'Inter', sans-serif;
             font-size: 0.75rem;
             letter-spacing: 3px;
             color: var(--cream-dark);
@@ -785,6 +825,50 @@
             display: block;
             margin-bottom: 10px;
             opacity: 0.5;
+        }
+
+        /* ── Leaderboard ── */
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 24px;
+        }
+        .leaderboard-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .leaderboard-list li:hover {
+            background: rgba(212, 163, 80, 0.05);
+        }
+        .leaderboard-list li:last-child {
+            border-bottom: none;
+        }
+        .rank {
+            width: 30px;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+        .player-name {
+            flex: 1;
+            text-align: left;
+            color: var(--cream);
+            font-weight: 500;
+        }
+        .player-score {
+            text-align: right;
+            color: var(--gold-light);
+        }
+        .player-score span {
+            color: var(--cream-dark);
+            opacity: 0.7;
+            font-size: 0.8rem;
+            margin-left: 6px;
         }
 
         /* ── Scrollbar ── */

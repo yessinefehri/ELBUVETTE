@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EL-BUVETTE — Tournament</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: linear-gradient(135deg, rgba(20, 6, 8, .99), rgba(35, 12, 14, .99));
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      padding: 18px 36px;
+      border-radius: 3px;
+      font-family: 'IM Fell English', serif;
+      font-size: .95rem;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .8);
+      z-index: 9999;
+      transition: transform .45s cubic-bezier(.22, 1, .36, 1), opacity .45s;
+      opacity: 0;
+      text-align: center;
+      min-width: 300px;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-family: 'IM Fell English', serif;
+      font-size: .7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .status-upcoming {
+      background: rgba(26, 58, 42, .4);
+      border: 1px solid #3a8a5a;
+      color: #6dbf8a;
+    }
+
+    .status-active {
+      background: rgba(201, 150, 59, .15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+    }
+
+    .status-finished {
+      background: rgba(100, 100, 100, .2);
+      border: 1px solid #666;
+      color: #999;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .info-cell {
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(201, 150, 59, .15);
+      border-radius: 3px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .info-cell .label {
+      font-family: 'IM Fell English', serif;
+      font-size: .65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cream-dark);
+      opacity: .5;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .info-cell .value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid rgba(201, 150, 59, .12);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .player-row.is-me {
+      border-color: rgba(201, 150, 59, .45);
+      background: rgba(201, 150, 59, .05);
+    }
+
+    .player-row.is-empty {
+      border-color: rgba(201, 150, 59, .04);
+      background: rgba(255, 255, 255, .01);
+    }
+
+    .player-seed {
+      font-family: 'Playfair Display', serif;
+      font-size: .75rem;
+      color: var(--gold);
+      opacity: .5;
+      width: 16px;
+      flex-shrink: 0;
+    }
+
+    .player-name-row {
+      font-family: 'IM Fell English', serif;
+      color: var(--cream-dark);
+      font-size: .88rem;
+    }
+
+    .player-row.is-me .player-name-row {
+      color: var(--gold-light);
+    }
+
+    .player-row.is-empty .player-seed,
+    .player-row.is-empty .player-name-row {
+      opacity: .2;
+      font-style: italic;
+    }
+
+    .register-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 16px 0;
+      text-align: left;
+    }
+
+    .form-field label {
+      display: block;
+      font-family: 'IM Fell English', serif;
+      font-size: .68rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: .7;
+      margin-bottom: 6px;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(201, 150, 59, .25);
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-family: 'IM Fell English', serif;
+      color: var(--cream);
+      font-size: .88rem;
+      outline: none;
+      transition: border-color .2s;
+      box-sizing: border-box;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: rgba(201, 150, 59, .6);
+    }
+
+    .form-field select option {
+      background: #120608;
+    }
+
+    .check-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .check-field input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .check-field span {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: .82rem;
+      color: var(--cream-dark);
+      opacity: .7;
+      line-height: 1.6;
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(201, 150, 59, .08);
+      font-family: 'IM Fell English', serif;
+      font-size: .88rem;
+      color: var(--cream-dark);
+    }
+
+    .match-vs {
+      opacity: .4;
+    }
+
+    .match-score {
+      color: var(--gold-light);
+      font-weight: bold;
+    }
+
+    .match-winner {
+      color: #6dbf8a;
+      font-size: .75rem;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-top-rule"><span class="header-ornament">✦ &nbsp; EL‑BUVETTE &nbsp; ✦</span></div>
+      <div class="logo">EL‑<span>BUVETTE</span></div>
+      <p class="tagline">La Maison des Jeux de Cartes</p>
+      <div class="divider"><span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span></div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="tournaments.html">Tournaments</a>
+        <a href="leaderboard.html">Leaderboard</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="section-title">
+        <h1 id="page-title">Tournament</h1>
+      </div>
+      <div class="games">
+
+        <div class="card">
+          <div class="card-icon-wrap" id="tournament-icon">🏆</div>
+          <h3 id="tournament-name">Loading...</h3>
+          <span class="status-badge status-upcoming" id="tournament-status">—</span>
+          <div class="info-grid">
+            <div class="info-cell">
+              <span class="label">Game Type</span>
+              <span class="value" id="info-game-type">—</span>
+            </div>
+            <div class="info-cell">
+              <span class="label">Players</span>
+              <span class="value" id="info-players">—</span>
+            </div>
+            <div class="info-cell">
+              <span class="label">Start Time</span>
+              <span class="value" id="info-start">—</span>
+            </div>
+            <div class="info-cell">
+              <span class="label">Prize</span>
+              <span class="value" id="info-prize">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Registered Players</h3>
+          <p id="players-subtitle">Loading...</p>
+          <div class="players-grid" id="playersList"></div>
+        </div>
+
+        <div class="card" id="register-card">
+          <div class="card-icon-wrap">✍️</div>
+          <h3>Register</h3>
+          <p>Sign up for this tournament. You must be logged in.</p>
+          <div class="register-form">
+            <label class="check-field">
+              <input type="checkbox" id="reg-accept">
+              <span>I commit to being present at the scheduled time.</span>
+            </label>
+          </div>
+          <button class="btn" onclick="registerForTournament()" style="margin-top:10px;">
+            <span>Confirm Registration</span>
+          </button>
+        </div>
+
+        <div class="card" id="registered-card" style="display:none;">
+          <div class="card-icon-wrap">✅</div>
+          <h3>You are registered!</h3>
+          <p id="registered-info"></p>
+          <button class="btn" onclick="unregisterFromTournament()">
+            <span>Cancel Registration</span>
+          </button>
+        </div>
+
+        <div class="card" id="matches-card" style="display:none;">
+          <div class="card-icon-wrap">⚔️</div>
+          <h3>Matches</h3>
+          <div id="matchesList"></div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer>
+      <span class="footer-mark">— ✦ —</span>
+      <p>&copy; 2026 &nbsp; EL-BUVETTE</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toast-icon">🏆</span>
+    <span id="toast-msg">—</span>
+  </div>
+
+  <script>
+    var tournamentId = null;
+    var tournamentData = null;
+    var currentUsername = null;
+    var isRegistered = false;
+
+    var gameIcons = {
+      chkoba: '♦️',
+      rami: '♣️',
+      belote: '♠️',
+      mixed: '⚔️'
+    };
+
+    function init() {
+      var params = new URLSearchParams(window.location.search);
+      tournamentId = params.get('id');
+
+      try {
+        currentUsername = localStorage.getItem('buvette_username');
+      } catch (e) { }
+
+      if (!tournamentId) {
+        document.getElementById('tournament-name').textContent = 'No tournament selected';
+        return;
+      }
+
+      loadTournament();
+    }
+
+    function loadTournament() {
+      fetch('tournament_api.php?action=get_one&id=' + tournamentId, { credentials: 'include' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status !== 'success') {
+            document.getElementById('tournament-name').textContent = 'Tournament not found';
+            return;
+          }
+
+          tournamentData = data;
+          var t = data.tournament;
+
+          document.title = 'EL-BUVETTE — ' + t.name;
+          document.getElementById('page-title').textContent = '🏆 ' + t.name;
+          document.getElementById('tournament-name').textContent = t.name;
+          document.getElementById('tournament-icon').textContent = gameIcons[t.game_type] || '🏆';
+
+          var statusEl = document.getElementById('tournament-status');
+          statusEl.textContent = t.status;
+          statusEl.className = 'status-badge status-' + t.status;
+
+          document.getElementById('info-game-type').textContent = t.game_type;
+          document.getElementById('info-players').textContent = t.player_count + ' / ' + t.max_players;
+          document.getElementById('info-prize').textContent = t.prize || '—';
+
+          var startDate = new Date(t.start_time);
+          document.getElementById('info-start').textContent = formatDate(startDate);
+
+          renderPlayers(data.players, t.max_players);
+
+          isRegistered = false;
+          if (currentUsername) {
+            for (var i = 0; i < data.players.length; i++) {
+              if (data.players[i].username === currentUsername) {
+                isRegistered = true;
+                break;
+              }
+            }
+          }
+
+          if (t.status === 'upcoming') {
+            if (isRegistered) {
+              document.getElementById('register-card').style.display = 'none';
+              document.getElementById('registered-card').style.display = '';
+              document.getElementById('registered-info').innerHTML =
+                '<strong style="color:var(--gold-light)">' + currentUsername + '</strong> — ' + formatDate(startDate);
+            } else {
+              document.getElementById('register-card').style.display = '';
+              document.getElementById('registered-card').style.display = 'none';
+            }
+          } else {
+            document.getElementById('register-card').style.display = 'none';
+            document.getElementById('registered-card').style.display = 'none';
+          }
+
+          if (data.matches.length > 0) {
+            document.getElementById('matches-card').style.display = '';
+            renderMatches(data.matches);
+          }
+        })
+        .catch(function (err) {
+          console.log('Error loading tournament:', err);
+        });
+    }
+
+    function renderPlayers(players, maxPlayers) {
+      var grid = document.getElementById('playersList');
+      grid.innerHTML = '';
+
+      for (var i = 0; i < maxPlayers; i++) {
+        var div = document.createElement('div');
+        var filled = i < players.length;
+        var isMe = filled && currentUsername && players[i].username === currentUsername;
+
+        div.className = 'player-row';
+        if (isMe) div.className += ' is-me';
+        if (!filled) div.className += ' is-empty';
+
+        if (filled) {
+          div.innerHTML = '<span class="player-seed">#' + (i + 1) + '</span><span class="player-name-row">' + players[i].username + (isMe ? ' ✦' : '') + '</span>';
+        } else {
+          div.innerHTML = '<span class="player-seed">#' + (i + 1) + '</span><span class="player-name-row">Open slot</span>';
+        }
+        grid.appendChild(div);
+      }
+
+      document.getElementById('players-subtitle').textContent =
+        players.length + ' / ' + maxPlayers + ' registered';
+    }
+
+    function renderMatches(matches) {
+      var container = document.getElementById('matchesList');
+      container.innerHTML = '';
+
+      matches.forEach(function (m) {
+        var div = document.createElement('div');
+        div.className = 'match-row';
+        div.innerHTML =
+          '<span>' + m.player1_name + '</span>' +
+          '<span class="match-vs">vs</span>' +
+          '<span>' + m.player2_name + '</span>' +
+          '<span class="match-score">' + m.player1_score + ' - ' + m.player2_score + '</span>' +
+          (m.winner_name ? '<span class="match-winner">Winner: ' + m.winner_name + '</span>' : '');
+        container.appendChild(div);
+      });
+    }
+
+    function registerForTournament() {
+      var accept = document.getElementById('reg-accept').checked;
+      if (!accept) {
+        showToast('⚠️', 'Please accept the commitment checkbox.');
+        return;
+      }
+
+      fetch('tournament_api.php', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register', tournament_id: parseInt(tournamentId) })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status === 'success') {
+            showToast('🏆', 'Registered successfully!');
+            loadTournament();
+          } else {
+            showToast('❌', data.message);
+          }
+        })
+        .catch(function () {
+          showToast('❌', 'Network error. Try again.');
+        });
+    }
+
+    function unregisterFromTournament() {
+      fetch('tournament_api.php', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unregister', tournament_id: parseInt(tournamentId) })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status === 'success') {
+            showToast('↩️', 'Registration cancelled.');
+            loadTournament();
+          } else {
+            showToast('❌', data.message);
+          }
+        })
+        .catch(function () {
+          showToast('❌', 'Network error. Try again.');
+        });
+    }
+
+    function formatDate(dt) {
+      var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var h = String(dt.getHours()).padStart(2, '0');
+      var m = String(dt.getMinutes()).padStart(2, '0');
+      return days[dt.getDay()] + ' ' + dt.getDate() + ' ' + months[dt.getMonth()] + ' · ' + h + ':' + m;
+    }
+
+    var toastTimer = null;
+    function showToast(icon, msg) {
+      var t = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 5000);
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

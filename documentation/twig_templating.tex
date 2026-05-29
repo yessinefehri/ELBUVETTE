@@ -1,0 +1,117 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstset{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    showstringspaces=false
+}
+
+\title{Comprehensive Twig Templating Ecosystem Documentation}
+\author{El Buvette Engineering}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction to the View Layer Separation}
+In a traditional vanilla PHP application, it is common to intermix HTML structures with PHP execution blocks (e.g., \texttt{<?php echo \$data; ?>}). This pattern rapidly degrades into unmaintainable "spaghetti code," making the separation of business logic from the presentation layer impossible.
+
+Migrating to Symfony introduces Twig, an immensely powerful, secure, and fast templating engine. Twig enforces a strict boundary: it is exclusively designed for the View layer. It compiles templates down to highly optimized plain PHP classes behind the scenes, ensuring zero performance overhead during runtime.
+
+\section{Template Inheritance and Architectural DRY}
+The most significant structural advantage of Twig is Template Inheritance. In vanilla HTML, common elements like headers and footers must be duplicated across files or awkwardly stitched together using PHP \texttt{include} statements. Twig introduces object-oriented concepts to layouts.
+
+\subsection{The Base Layout}
+We define a master skeleton, typically \texttt{base.html.twig}, containing the core HTML envelope.
+
+\begin{lstlisting}[language=HTML]
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}El Buvette{% endblock %}</title>
+        {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles.css') }}">
+        {% endblock %}
+    </head>
+    <body>
+        <header>
+        </header>
+
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer>
+        </footer>
+    </body>
+</html>
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The \texttt{\{\% block \%\}} tags define "holes" or override points in the layout template. They do not execute logic; they act as placeholders.
+    \item The \texttt{\{\{ asset() \}\}} syntax is a Twig function that generates absolute or relative URLs to static assets securely, bypassing hardcoded pathing issues.
+\end{itemize}
+
+\subsection{Child Templates}
+A child template, representing a specific page like the dashboard, extends the base layout and injects content strictly into the defined blocks.
+
+\begin{lstlisting}[language=HTML]
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - El Buvette{% endblock %}
+
+{% block body %}
+    <section class="dashboard-grid">
+        <h1>Welcome back, {{ user.username }}</h1>
+    </section>
+{% endblock %}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The \texttt{\{\% extends \%\}} tag must be the absolute first directive. It instructs the Twig compiler to load \texttt{base.html.twig}.
+    \item The compiler then replaces the blocks in the base template with the implementations defined in the child template.
+    \item The \texttt{\{\{ \}\}} syntax is used to output variables passed down from the Symfony Controller. Twig automatically applies context-aware output escaping (e.g., converting \texttt{<script>} to \texttt{\&lt;script\&gt;}), neutralizing Cross-Site Scripting (XSS) attacks by default.
+\end{itemize}
+
+\section{Control Structures and Logic}
+Twig provides secure, sandboxed control structures for rendering dynamic content arrays or making presentation-level decisions.
+
+\begin{lstlisting}[language=HTML]
+<ul>
+    {% for tournament in tournaments %}
+        <li>{{ tournament.name }} - {{ tournament.date|date('Y-m-d') }}</li>
+    {% else %}
+        <li>No tournaments available.</li>
+    {% endfor %}
+</ul>
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The \texttt{\{\% for \%\}} loop iterates over arrays or objects. It is intrinsically safer than a PHP \texttt{foreach} as it prevents executing arbitrary PHP functions.
+    \item The pipe operator \texttt{|} applies a filter. In this case, the \texttt{date} filter formats a PHP \texttt{DateTime} object directly inside the view.
+\end{itemize}
+
+\section{Migration Strategy for El Buvette}
+To migrate the El Buvette HTML files:
+\begin{enumerate}
+    \item Extract the common \texttt{<head>}, \texttt{<header>}, and \texttt{<footer>} from \texttt{home.html} into \texttt{templates/base.html.twig}.
+    \item Rename all \texttt{*.html} files to \texttt{*.html.twig} and move them to the \texttt{templates/} directory.
+    \item Replace duplicate wrapper code in child templates with \texttt{\{\% extends 'base.html.twig' \%\}} and wrap main content in \texttt{\{\% block body \%\}}.
+    \item Controller methods will now use \texttt{\$this->render('template.html.twig', ['data' => \$data])} to pass execution to the compiled Twig classes.
+\end{enumerate}
+
+\end{document}

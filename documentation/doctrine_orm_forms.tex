@@ -1,0 +1,140 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstset{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    showstringspaces=false,
+    language=PHP
+}
+
+\title{Comprehensive Doctrine ORM and Symfony Forms Documentation}
+\author{El Buvette Engineering}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction to the Data Layer Evolution}
+In the legacy vanilla PHP architecture, database interactions were handled via raw SQL queries executed through PDO (PHP Data Objects), as seen in \texttt{db.php} and \texttt{setup.sql}. This approach suffers from significant drawbacks: it binds the application logic to a specific SQL dialect, makes refactoring columns error-prone, and mixes data access with business logic.
+
+Furthermore, processing user input relied on manually inspecting the \texttt{\$\_POST} array, which often leads to verbose validation code and security vulnerabilities like missing CSRF (Cross-Site Request Forgery) protection.
+
+The Symfony ecosystem resolves these structural flaws by integrating two powerful components: the Doctrine Object-Relational Mapper (ORM) and the Symfony Form component.
+
+\section{Doctrine ORM: Objects over SQL}
+Doctrine ORM fundamentally changes how data is manipulated. Instead of thinking in tables and rows, developers interact exclusively with PHP Objects (Entities). Doctrine acts as the translation layer, dynamically generating SQL at runtime based on object metadata.
+
+\subsection{The Entity and Metadata}
+An Entity is a standard PHP class representing a single row in a database table. We define the database schema mapping directly on the class properties using PHP Attributes.
+
+\begin{lstlisting}
+namespace App\Entity;
+
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'users')]
+class User
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    private ?int $id = null;
+
+    #[ORM\Column(type: 'string', length: 255)]
+    private ?string $username = null;
+
+    public function getUsername(): ?string
+    {
+        return $this->username;
+    }
+
+    public function setUsername(string $username): self
+    {
+        $this->username = $username;
+        return $this;
+    }
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The \texttt{\#[ORM\textbackslash...]} attributes provide mapping metadata. Doctrine reads these to understand how the object translates to the relational schema.
+    \item When we need to create the database schema, we run the \texttt{bin/console doctrine:schema:update} command. Doctrine generates and executes the raw SQL \texttt{CREATE TABLE} statements automatically. The manual \texttt{setup.sql} file is rendered entirely obsolete.
+\end{itemize}
+
+\subsection{The EntityManager}
+To persist data, we interact with the \texttt{EntityManagerInterface}.
+
+\begin{lstlisting}
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\User;
+
+public function createUser(EntityManagerInterface $entityManager): Response
+{
+    $user = new User();
+    $user->setUsername('new_player');
+
+    $entityManager->persist($user);
+    $entityManager->flush();
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item \texttt{\$entityManager->persist(\$user)} tells Doctrine to track the object. It does \textit{not} query the database yet.
+    \item \texttt{\$entityManager->flush()} calculates the changeset and executes a single, highly optimized SQL \texttt{INSERT} transaction.
+\end{itemize}
+
+\section{Symfony Forms: Robust Input Handling}
+Symfony Forms abstract HTML form generation, payload mapping, and data validation into reusable, object-oriented structures.
+
+\subsection{Defining a Form Type}
+
+\begin{lstlisting}
+namespace App\Form;
+
+use App\Entity\User;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class UserRegistrationType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('username', TextType::class);
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => User::class,
+        ]);
+    }
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The form definition specifies its fields. Because \texttt{data\_class} is bound to the \texttt{User} entity, Symfony will automatically read the incoming HTTP POST request and map the input values directly onto a \texttt{User} object instance.
+    \item In the Controller, \texttt{\$form->handleRequest(\$request)} processes the data. It verifies the built-in CSRF token natively, mitigating attack vectors.
+    \item If \texttt{\$form->isValid()} passes (checking validation rules defined on the Entity), the hydrated object is simply passed to the EntityManager for persistence.
+\end{itemize}
+
+\section{Conclusion}
+By adopting Doctrine and Symfony Forms, the El Buvette application eliminates manual SQL and raw HTTP payload parsing. This results in an incredibly robust, secure, and easily maintainable data layer, fundamentally shifting the paradigm from procedural scripting to rigorous object-oriented design.
+
+\end{document}

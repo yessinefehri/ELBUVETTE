@@ -101,6 +101,7 @@ export function renderBotHand(myPile) {
 
 export function renderTable(onTable){
     const tableContainer = document.getElementById('table');
+    tableContainer.innerHTML = '';
 
     onTable.forEach((card) => {
         const tableCardDiv = document.createElement('div');

@@ -3,34 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chkoba Game</title>
-  <link rel="stylesheet" href="chkoba.css">
+  <title>Chkoba Game - ELBUVETTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=3">
+  <link rel="stylesheet" href="chkoba.css?v=3">
 </head>
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-3B5Q4ELQB8"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-3B5Q4ELQB8');
-</script>
 <body>
-  <h1>CHKOBA</h1>
-  <h2 id="score">Score Board</h2>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-3B5Q4ELQB8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-3B5Q4ELQB8');
+  </script>
 
-  <div id="opponent">
+  <div class="container">
+      <header>
+          <div class="header-top-rule">
+              <span class="header-ornament">✦ &nbsp; EL‑BUVETTE &nbsp; ✦</span>
+          </div>
+          <div class="logo">EL‑<span>BUVETTE</span></div>
+          <p class="tagline">La Maison des Jeux de Cartes</p>
+          <div class="divider">
+              <span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span>
+          </div>
+          <nav>
+              <a href="../index.html">Leave Table</a>
+          </nav>
+      </header>
+
+      <main class="game-board">
+          <div class="board-header">
+              <h1 class="game-title">CHKOBA</h1>
+              <div id="score" class="game-score">Score: 0</div>
+          </div>
+
+          <div class="board-area">
+              <div class="player-zone opponent-zone">
+                  <div class="zone-label">Opponent</div>
+                  <div id="opponent"></div>
+              </div>
+
+              <div id="table" class="table-zone"></div>
+
+              <div class="player-zone your-zone">
+                  <div class="zone-label">Your Hand</div>
+                  <div id="your-hand"></div>
+                  <button id="play" class="btn" type="button" style="margin-top: 15px;"><span>Play Card</span></button>
+              </div>
+          </div>
+      </main>
+
+      <footer>
+          <span class="footer-mark">— ✦ —</span>
+          <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
+      </footer>
   </div>
 
-  <div id="table">
-  </div>
-  
-  <div id="your-hand"></div>
-  <button id="play" type="button">Play</button>
-  <footer> EL-BUVETTE © 2026</footer>
+  <script src="chkoba.js" type="module"></script>
+  <script type="module" src="engine.js"></script>
+  <script src="cards.js" type="module"></script>
+  <script src="game_logic.js" type="module"></script>
 </body>
-<script src="chkoba.js" type="module"></script>
-<script type="module" src="engine.js"></script>
-<script src="cards.js" type="module"></script>
-<script src="game_logic.js" type="module"></script>
 </html>
