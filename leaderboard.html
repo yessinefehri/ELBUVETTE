@@ -1,31 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EL-BUVETTE — Leaderboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href = "styles.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <div class="container">
         <header>
             <div class="header-top-rule">
                 <span class="header-ornament">✦ &nbsp; EL‑BUVETTE &nbsp; ✦</span>
             </div>
-
             <div class="logo">EL‑<span>BUVETTE</span></div>
-
             <p class="tagline">La Maison des Jeux de Cartes</p>
-
             <div class="divider">
                 <span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span>
             </div>
-
             <nav>
-                <a href="home.html">Home</a>
+                <a href="index.html">Home</a>
                 <a href="tournaments.html">Tournaments</a>
                 <a href="leaderboard.html">Leaderboard</a>
             </nav>
@@ -38,81 +37,25 @@
 
             <div class="games">
 
-                <!-- Chkoba Rankings -->
                 <div class="card">
                     <div class="card-icon-wrap">♦️</div>
                     <h3>Chkoba</h3>
-                    <ul class="leaderboard-list" id="leaderboard-list">
-                    </ul>
-                    <button class="btn"><span>Full Rankings</span></button>
+                    <ul class="leaderboard-list" id="leaderboard-chkoba"></ul>
+                    <button class="btn" onclick="toggleFull('chkoba', this)"><span>Full Rankings</span></button>
                 </div>
 
-                <!-- Rami Rankings -->
                 <div class="card">
                     <div class="card-icon-wrap">♣️</div>
                     <h3>Rami</h3>
-                    <ul class="leaderboard-list">
-                        <li>
-                            <span class="rank gold-rank">🥇</span>
-                            <span class="player-name">Somai</span>
-                            <span class="player-score">5 330 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank silver-rank">🥈</span>
-                            <span class="player-name">Ayari</span>
-                            <span class="player-score">4 890 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank bronze-rank">🥉</span>
-                            <span class="player-name">Chaibi</span>
-                            <span class="player-score">4 450 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">4</span>
-                            <span class="player-name">Fehri</span>
-                            <span class="player-score">3 900 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">5</span>
-                            <span class="player-name">Benaziza</span>
-                            <span class="player-score">3 560 pts</span>
-                        </li>
-                    </ul>
-                    <button class="btn"><span>Full Rankings</span></button>
+                    <ul class="leaderboard-list" id="leaderboard-rami"></ul>
+                    <button class="btn" onclick="toggleFull('rami', this)"><span>Full Rankings</span></button>
                 </div>
 
-                <!-- Belote Rankings -->
                 <div class="card">
                     <div class="card-icon-wrap">♠️</div>
                     <h3>Belote</h3>
-                    <ul class="leaderboard-list">
-                        <li>
-                            <span class="rank gold-rank">🥇</span>
-                            <span class="player-name">Chaibi</span>
-                            <span class="player-score">6 010 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank silver-rank">🥈</span>
-                            <span class="player-name">Somai</span>
-                            <span class="player-score">5 275 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank bronze-rank">🥉</span>
-                            <span class="player-name">Benaziza</span>
-                            <span class="player-score">4 620 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">4</span>
-                            <span class="player-name">Ayari</span>
-                            <span class="player-score">4 080 pts</span>
-                        </li>
-                        <li>
-                            <span class="rank">5</span>
-                            <span class="player-name">Fehri</span>
-                            <span class="player-score">3 720 pts</span>
-                        </li>
-                    </ul>
-                    <button class="btn"><span>Full Rankings</span></button>
+                    <ul class="leaderboard-list" id="leaderboard-belote"></ul>
+                    <button class="btn" onclick="toggleFull('belote', this)"><span>Full Rankings</span></button>
                 </div>
 
             </div>
@@ -123,84 +66,54 @@
             <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
         </footer>
     </div>
+
     <script>
-        function loadLeaderboard() {
-            fetch("leaderboard.php", {
-                credentials: "include"
-            })
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById("leaderboard-list");
-                if (!list) return;
+        var fullMode = { chkoba: false, rami: false, belote: false };
 
-                list.innerHTML = "";
-
-                data.forEach((user, index) => {
-                    let rankIcon = index + 1;
-
-                    if (index === 0) rankIcon = "🥇";
-                    if (index === 1) rankIcon = "🥈";
-                    if (index === 2) rankIcon = "🥉";
-
-                    const li = document.createElement("li");
-
-                    li.innerHTML = `
-                        <span class="rank">${rankIcon}</span>
-                        <span class="player-name">${user.username}</span>
-                        <span class="player-score">${user.best_streak} streak</span>
-                    `;
-
-                    list.appendChild(li);
-                });
-            })
-            .catch(err => console.log("Leaderboard error:", err));
-        }
-        
-        let showingFull = false;
-
-        function loadLeaderboard(full = false) {
-            fetch(`leaderboard.php?full=${full ? 1 : 0}`)
-                .then(res => res.json())
-                .then(data => {
-                    const list = document.getElementById("leaderboard-list");
+        function loadLeaderboard(game, full) {
+            fetch("leaderboard.php?game=" + game + "&full=" + (full ? "1" : "0"))
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    var list = document.getElementById("leaderboard-" + game);
                     if (!list) return;
-
                     list.innerHTML = "";
 
-                    data.forEach((user, index) => {
-                        let rankIcon = index + 1;
+                    if (data.length === 0) {
+                        list.innerHTML = "<li style='opacity:.5;font-style:italic;'>No players yet</li>";
+                        return;
+                    }
 
-                        if (!full) {
-                            if (index === 0) rankIcon = "🥇";
-                            else if (index === 1) rankIcon = "🥈";
-                            else if (index === 2) rankIcon = "🥉";
-                        }
+                    data.forEach(function (user, index) {
+                        var rankIcon = index + 1;
+                        if (index === 0) rankIcon = "🥇";
+                        else if (index === 1) rankIcon = "🥈";
+                        else if (index === 2) rankIcon = "🥉";
 
-                        const li = document.createElement("li");
-
-                        li.innerHTML = `
-                            <span class="rank">${rankIcon}</span>
-                            <span class="player-name">${user.username}</span>
-                            <span class="player-score">${user.best_streak} streak</span>
-                        `;
-
+                        var li = document.createElement("li");
+                        li.innerHTML =
+                            '<span class="rank">' + rankIcon + '</span>' +
+                            '<span class="player-name">' + user.username + '</span>' +
+                            '<span class="player-score">' + user.total_points + ' pts <span>(' + user.wins + 'W/' + user.losses + 'L)</span></span>';
                         list.appendChild(li);
                     });
+                })
+                .catch(function (err) {
+                    console.log("Leaderboard error for " + game + ":", err);
                 });
         }
 
-        document.querySelector(".btn").addEventListener("click", () => {
-            showingFull = !showingFull;
+        function toggleFull(game, btn) {
+            fullMode[game] = !fullMode[game];
+            loadLeaderboard(game, fullMode[game]);
+            btn.querySelector("span").textContent = fullMode[game] ? "Top 5" : "Full Rankings";
+        }
 
-            loadLeaderboard(showingFull);
-
-            document.querySelector(".btn span").textContent =
-                showingFull ? "Top 5" : "Full Rankings";
-        });
-
-        document.addEventListener("DOMContentLoaded", () => {
-            loadLeaderboard();
+        document.addEventListener("DOMContentLoaded", function () {
+            loadLeaderboard("chkoba", false);
+            loadLeaderboard("rami", false);
+            loadLeaderboard("belote", false);
         });
     </script>
 </body>
+
 </html>

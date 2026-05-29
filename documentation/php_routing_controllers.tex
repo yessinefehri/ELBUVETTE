@@ -1,0 +1,99 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstset{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    showstringspaces=false,
+    language=PHP
+}
+
+\title{Comprehensive PHP Controllers and Routing Documentation}
+\author{El Buvette Engineering}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction to the Architectural Shift}
+In the vanilla PHP implementation of El Buvette, navigation was dictated by direct access to physical files on the server (e.g., \texttt{example.com/login.php}). This approach couples the URL structure tightly to the filesystem, making refactoring difficult and exposing architectural implementation details. 
+
+Migrating to the Symfony framework completely overhauls this paradigm. Symfony introduces a Front Controller pattern coupled with a robust Routing component. Instead of accessing individual files, all HTTP requests flow through a single entry point (\texttt{public/index.php}), which then delegates the execution to specific Controller methods based on registered Routes.
+
+\section{The Routing Mechanism}
+Routing is the process of mapping an incoming HTTP URI to a specific piece of PHP logic (a controller). In Symfony, this is typically defined using PHP Attributes directly above the controller method.
+
+\subsection{Defining a Route}
+Let us examine how the URL \texttt{/login} is mapped to logic.
+
+\begin{lstlisting}
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+class SecurityController extends AbstractController
+{
+    #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
+    public function login(): Response
+    {
+        return $this->render('security/login.html.twig');
+    }
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item When an HTTP request for \texttt{/login} reaches the server, the Symfony Kernel intercepts it.
+    \item The Router component analyzes the URI and HTTP method against a compiled registry of all application routes.
+    \item Upon finding a match with \texttt{\#[Route('/login', ...)]}, the Router instructs the Kernel to instantiate the \texttt{SecurityController} class and invoke the \texttt{login()} method.
+    \item The \texttt{name} attribute provides an internal identifier, allowing the application to generate URLs dynamically (e.g., in Twig templates) without hardcoding the exact path.
+\end{itemize}
+
+\section{Controllers and the Request-Response Lifecycle}
+A Controller in Symfony is simply a PHP method responsible for taking information from the HTTP Request, executing domain logic, and returning an HTTP Response.
+
+In vanilla PHP, developers interact with superglobals like \texttt{\$\_GET} and \texttt{\$\_POST}. Symfony abstracts these into an object-oriented \texttt{Request} object, part of the HttpFoundation component.
+
+\subsection{Handling the HTTP Request}
+
+\begin{lstlisting}
+use Symfony\Component\HttpFoundation\Request;
+
+#[Route('/process-data', name: 'app_process_data', methods: ['POST'])]
+public function processData(Request $request): Response
+{
+    $payload = $request->getPayload()->getString('username');
+    
+    return new Response('Processed: ' . $payload);
+}
+\end{lstlisting}
+
+\textbf{Technical Data Flow:}
+\begin{itemize}
+    \item The Kernel automatically injects the current \texttt{Request} object into the method signature via Dependency Injection.
+    \item The \texttt{Request} object encapsulates all data: query parameters, POST payloads, headers, and cookies, sanitizing access and providing utility methods.
+    \item Every controller \textit{must} return an instance of a \texttt{Response} object (or one of its subclasses like \texttt{JsonResponse} or \texttt{RedirectResponse}). This enforces the fundamental HTTP contract.
+\end{itemize}
+
+\section{Migrating the El Buvette Files}
+To transition El Buvette:
+\begin{enumerate}
+    \item The physical files \texttt{login.php}, \texttt{signup.php}, and \texttt{admin.php} are deleted from the public root.
+    \item A \texttt{SecurityController}, \texttt{AdminController}, and \texttt{TournamentController} are created in the \texttt{src/Controller/} directory.
+    \item The logic previously residing in the raw files is encapsulated inside discrete methods mapped to clean routes like \texttt{/login}, \texttt{/register}, and \texttt{/admin}.
+\end{enumerate}
+
+This decoupling results in a deeply secure, highly testable, and strictly organized backend ecosystem.
+
+\end{document}

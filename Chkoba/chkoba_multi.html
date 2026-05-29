@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Chkoba Online - ELBUVETTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css?v=3">
+  <link rel="stylesheet" href="chkoba.css?v=3">
+</head>
+<body>
+
+  <div class="container">
+      <header>
+          <div class="header-top-rule">
+              <span class="header-ornament">✦ &nbsp; EL‑BUVETTE &nbsp; ✦</span>
+          </div>
+          <div class="logo">EL‑<span>BUVETTE</span></div>
+          <p class="tagline">La Maison des Jeux de Cartes</p>
+          <div class="divider">
+              <span class="divider-diamond">◆ &nbsp; ◆ &nbsp; ◆</span>
+          </div>
+          <nav>
+              <a href="../index.html">Leave Table</a>
+          </nav>
+      </header>
+
+      <main class="game-board">
+          <div class="board-header">
+              <h1 class="game-title">CHKOBA ONLINE</h1>
+              <div id="score" class="game-score">Score: 0</div>
+          </div>
+
+          <div class="board-area">
+              <div class="player-zone opponent-zone">
+                  <div class="zone-label">Opponent</div>
+                  <div id="opponent"></div>
+              </div>
+
+              <div id="table" class="table-zone"></div>
+
+              <div class="player-zone your-zone">
+                  <div class="zone-label">Your Hand</div>
+                  <div id="your-hand"></div>
+                  <button id="play" class="btn" type="button" style="margin-top: 15px;"><span>Play Card</span></button>
+              </div>
+          </div>
+      </main>
+
+      <footer>
+          <span class="footer-mark">— ✦ —</span>
+          <p>&copy; 2026 &nbsp; Ayari · Chaibi · Somai · Benaziza · Fehri</p>
+      </footer>
+  </div>
+
+  <script type="module">
+    // ═══════════════════════════════════════════════════════════
+    //  INLINE MULTIPLAYER CHKOBA — no external JS file to cache
+    // ═══════════════════════════════════════════════════════════
+    import { pileChkoba, refChkoba } from "./cards.js";
+
+    // ── Helpers from game_logic (inlined to avoid cache issues) ──
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+    function deal(a, b, pile) {
+      while (a.length < 3 && pile.length) a.push(pile.pop());
+      while (b.length < 3 && pile.length) b.push(pile.pop());
+    }
+    function calcScore(arr) {
+      if (!arr.length) return 0;
+      const ref = refChkoba;
+      // resolve IDs to objects
+      for (let i = 0; i < arr.length; i++) {
+        if (typeof arr[i] === 'string') {
+          arr[i] = ref.find(r => r.id === arr[i]) || arr[i];
+        }
+      }
+      let pts = 0, dineri = 0, sbou3 = 0, stout = 0;
+      arr.forEach(c => {
+        if (!c.value) return;
+        if (c.value.includes('♦️')) dineri++;
+        if (c.value === "7♦️") pts++;
+        if (c.value.includes('6')) stout++;
+        if (c.value.includes('7')) sbou3++;
+      });
+      if (dineri > 5) pts++;
+      if (sbou3 > 2) pts++;
+      else if (sbou3 === 2 && stout > 2) pts++;
+      if (arr.length > 20) pts++;
+      return pts;
+    }
+    function winCond(a, b) {
+      if (a >= 4) {
+        if (b < 4) return 1;
+        if (Math.abs(a - b) < 2) return 0;
+        return a > b ? 1 : 2;
+      }
+      if (b >= 4) return b > a ? 2 : (Math.abs(a-b) < 2 ? 0 : 1);
+      return 0;
+    }
+
+    // ── Match ID ──
+    const matchId = new URLSearchParams(location.search).get('match_id');
+    if (!matchId) { alert("No match ID!"); location.href = "../index.html"; }
+
+    // ── State ──
+    let pile = [], onTable = [];
+    let myHand = [], oppLen = 0;
+    let myScore = [], oppScore = [];
+    let myChk = 0, oppChk = 0;
+    let myTotal = 0, oppTotal = 0;
+    let lastTake = 1;
+    let isMyTurn = false, isHost = false;
+    let busy = false;
+
+    // ── DOM ──
+    const $score = document.getElementById('score');
+    const $hand  = document.getElementById('your-hand');
+    const $table = document.getElementById('table');
+    const $opp   = document.getElementById('opponent');
+    const $btn   = document.getElementById('play');
+
+    $hand.addEventListener('click', onHandClick);
+    $table.addEventListener('click', onTableClick);
+    $btn.addEventListener('click', onPlay);
+
+    // ── RENDER — uses innerHTML assignment, physically cannot accumulate ──
+    function render() {
+      $score.textContent = `You: ${myTotal} - Opponent: ${oppTotal}`;
+
+      $hand.innerHTML = myHand.map(c =>
+        `<div class="card" id="${c.id}">${c.value}</div>`
+      ).join('');
+
+      $table.innerHTML = onTable.map(c =>
+        `<div class="card" id="${c.id}">${c.value}</div>`
+      ).join('');
+
+      let oh = '';
+      for (let i = 0; i < oppLen; i++) oh += '<div class="card hidden-card">🂠</div>';
+      $opp.innerHTML = oh;
+
+      $btn.disabled = !isMyTurn;
+      $btn.querySelector('span').textContent = isMyTurn ? "Play Card" : "Waiting...";
+    }
+
+    // ── POLL ──
+    const poll = setInterval(doSync, 1500);
+    doSync();
+
+    function doSync() {
+      if (busy) return;
+      busy = true;
+
+      fetchGet()
+        .then(data => {
+          if (!data.success) { busy = false; return; }
+          isHost = data.is_host;
+          isMyTurn = data.is_my_turn;
+
+          // Host inits
+          if (data.status === 'waiting' && isHost && !data.game_state) {
+            doInit();
+            return;
+          }
+          if (!data.game_state) { busy = false; return; }
+
+          readState(data.game_state);
+          
+          // Only re-render if the state actually changed, so we don't clear user selection
+          const stateStr = JSON.stringify({
+              turn: data.current_turn,
+              hand: myHand.length,
+              table: onTable.map(c => c.id).join(','),
+              opp: oppLen
+          });
+          
+          if (window.lastStateStr !== stateStr) {
+              window.lastStateStr = stateStr;
+              render();
+          }
+
+          // Host deals if needed
+          if (isHost && myHand.length === 0 && oppLen === 0) {
+            if (pile.length === 0) { doRoundEnd(); return; }
+            else { doDeal(); return; }
+          }
+
+          busy = false;
+        })
+        .catch(() => { busy = false; });
+    }
+
+    function readState(s) {
+      pile    = s.pile    || [];
+      onTable = s.onTable || [];
+      if (isHost) {
+        myHand   = s.player1Hand || [];
+        oppLen   = (s.player2Hand || []).length;
+        myScore  = s.player1ScorePile || [];
+        oppScore = s.player2ScorePile || [];
+        myChk    = s.player1Chkeyeb   || 0;
+        oppChk   = s.player2Chkeyeb   || 0;
+        myTotal  = s.player1FinalScore || 0;
+        oppTotal = s.player2FinalScore || 0;
+      } else {
+        myHand   = s.player2Hand || [];
+        oppLen   = (s.player1Hand || []).length;
+        myScore  = s.player2ScorePile || [];
+        oppScore = s.player1ScorePile || [];
+        myChk    = s.player2Chkeyeb   || 0;
+        oppChk   = s.player1Chkeyeb   || 0;
+        myTotal  = s.player2FinalScore || 0;
+        oppTotal = s.player1FinalScore || 0;
+      }
+      lastTake = s.lastToTake || 1;
+    }
+
+    // ── INIT (host only) ──
+    function doInit() {
+      pile = structuredClone(refChkoba);
+      shuffle(pile);
+      onTable = [];
+      for (let i = 0; i < 4 && pile.length; i++) onTable.push(pile.pop());
+      let h1 = [], h2 = [];
+      deal(h1, h2, pile);
+      postState(mkState(h1, h2, [], [], 0, 0, 0, 0, 1), 1, 'playing');
+    }
+
+    // ── DEAL (host only) ──
+    function doDeal() {
+      let h1 = [], h2 = [];
+      deal(h1, h2, pile);
+      postState(mkState(h1, h2,
+        isHost ? myScore : oppScore,
+        isHost ? oppScore : myScore,
+        isHost ? myChk : oppChk,
+        isHost ? oppChk : myChk,
+        isHost ? myTotal : oppTotal,
+        isHost ? oppTotal : myTotal,
+        lastTake
+      ), 1, 'playing');
+    }
+
+    // ── ROUND END (host only) ──
+    function doRoundEnd() {
+      let s1 = isHost ? [...myScore] : [...oppScore];
+      let s2 = isHost ? [...oppScore] : [...myScore];
+      if (lastTake === 1) s1 = s1.concat(onTable); else s2 = s2.concat(onTable);
+
+      let c1 = isHost ? myChk : oppChk, c2 = isHost ? oppChk : myChk;
+      let r1 = calcScore(s1) + c1, r2 = calcScore(s2) + c2;
+      let f1 = (isHost ? myTotal : oppTotal) + r1;
+      let f2 = (isHost ? oppTotal : myTotal) + r2;
+
+      alert(`Round: P1 ${r1} - P2 ${r2}`);
+
+      let w = winCond(f1, f2);
+      if (w > 0) {
+        postState(mkState([], [], [], [], 0, 0, f1, f2, lastTake), 1, 'finished');
+        alert(w === 1 ? "Player 1 wins!" : "Player 2 wins!");
+        clearInterval(poll);
+        location.href = "../index.html";
+        return;
+      }
+
+      pile = structuredClone(refChkoba);
+      shuffle(pile);
+      onTable = [];
+      for (let i = 0; i < 4 && pile.length; i++) onTable.push(pile.pop());
+      let h1 = [], h2 = [];
+      deal(h1, h2, pile);
+      postState(mkState(h1, h2, [], [], 0, 0, f1, f2, 1), 1, 'playing');
+    }
+
+    // ── PLAY A CARD ──
+    function doMove(card, taken) {
+      busy = true;
+      isMyTurn = false;
+      render();
+
+      const newHand = myHand.filter(c => c.id !== card.id);
+      let newTable, newScore, newLT, newChk;
+
+      if (taken.length === 0) {
+        newTable = [...onTable, card];
+        newScore = [...myScore];
+        newLT = lastTake;
+        newChk = myChk;
+      } else {
+        newTable = onTable.filter(c => !taken.some(t => t.id === c.id));
+        newScore = [...myScore, card, ...taken];
+        newLT = isHost ? 1 : 2;
+        newChk = myChk;
+        if (newTable.length === 0 && (pile.length > 0 || newHand.length > 0)) {
+          alert("CHKOBA!");
+          newChk++;
+        }
+      }
+
+      // GET latest, merge my side only, POST
+      fetchGet().then(data => {
+        let s = data.game_state;
+        s.onTable = newTable;
+        s.pile = pile;
+        s.lastToTake = newLT;
+        if (isHost) {
+          s.player1Hand = newHand;
+          s.player1ScorePile = newScore;
+          s.player1Chkeyeb = newChk;
+        } else {
+          s.player2Hand = newHand;
+          s.player2ScorePile = newScore;
+          s.player2Chkeyeb = newChk;
+        }
+        postState(s, isHost ? 2 : 1, 'playing');
+      }).catch(() => { busy = false; });
+    }
+
+    // ── Helpers ──
+    function mkState(h1, h2, s1, s2, c1, c2, f1, f2, lt) {
+      return {
+        pile: JSON.parse(JSON.stringify(pile)),
+        onTable: JSON.parse(JSON.stringify(onTable)),
+        player1Hand: h1, player2Hand: h2,
+        player1ScorePile: s1, player2ScorePile: s2,
+        player1Chkeyeb: c1, player2Chkeyeb: c2,
+        player1FinalScore: f1, player2FinalScore: f2,
+        lastToTake: lt
+      };
+    }
+
+    function fetchGet() {
+      return fetch(`../api/sync_game.php?action=get&match_id=${matchId}`).then(r => r.json());
+    }
+
+    function postState(state, turn, status) {
+      const body = JSON.parse(JSON.stringify({
+        action: 'update', match_id: matchId,
+        game_state: state, next_turn: turn, status: status
+      }));
+      fetch('../api/sync_game.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }).then(() => { busy = false; }).catch(() => { busy = false; });
+    }
+
+    // ── UI handlers ──
+    function onHandClick(e) {
+      if (!isMyTurn) return;
+      const c = e.target;
+      if (!c.classList.contains('card')) return;
+      const prev = $hand.querySelector('.card.selected');
+      if (c.classList.contains('selected')) c.classList.remove('selected');
+      else { if (prev) prev.classList.remove('selected'); c.classList.add('selected'); }
+    }
+
+    function onTableClick(e) {
+      if (!isMyTurn) return;
+      if (!$hand.querySelector('.selected')) return;
+      if (e.target.classList.contains('card')) e.target.classList.toggle('selected');
+    }
+
+    function onPlay() {
+      if (!isMyTurn || busy) return;
+      const sel = $hand.querySelector('.card.selected');
+      if (!sel) { alert("Select a card!"); return; }
+      const card = myHand.find(c => c.id === sel.id);
+      if (!card) return;
+
+      const tblSel = $table.querySelectorAll('.card.selected');
+      if (tblSel.length === 0) {
+        doMove(card, []);
+      } else {
+        let sum = 0, taken = [];
+        tblSel.forEach(d => {
+          const t = onTable.find(c => c.id === d.id);
+          if (t) { sum += t.points; taken.push(t); }
+        });
+        if (sum === card.points) doMove(card, taken);
+        else { alert("Wrong move!"); tblSel.forEach(d => d.classList.remove('selected')); }
+      }
+    }
+  </script>
+</body>
+</html>

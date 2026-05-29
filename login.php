@@ -4,7 +4,6 @@ header('Content-Type: application/json');
 require_once 'db.php';
 
 $data = json_decode(file_get_contents('php://input'), true);
-
 if (!$data) {
     echo json_encode(['status' => 'error', 'message' => 'No data provided.']);
     exit;
@@ -13,7 +12,7 @@ if (!$data) {
 $email = trim($data['email'] ?? '');
 $password = $data['password'] ?? '';
 
-if (empty($email) || empty($password)) {
+if (!$email || !$password) {
     echo json_encode(['status' => 'error', 'message' => 'Email and Password are required.']);
     exit;
 }
@@ -24,7 +23,6 @@ try {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
-        // login success
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['role'] = $user['role'];
@@ -34,7 +32,7 @@ try {
             'message' => 'Welcome back, ' . htmlspecialchars($user['username']) . '!', 
             'role' => $user['role'],
             'username' => $user['username'],
-            'redirect' => $user['role'] === 'admin' ? 'admin.php' : 'home.html'
+            'redirect' => $user['role'] === 'admin' ? 'admin.php' : 'index.html'
         ]);
     } else {
         echo json_encode(['status' => 'error', 'message' => 'Invalid email or password.']);

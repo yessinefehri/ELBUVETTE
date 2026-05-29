@@ -16,6 +16,7 @@ let botScore = [];
 let myCkeyeb = 0;
 let yourChkeyeb = 0;
 let lastToTake = 1;
+let roundsData = [];
 
 const heading = document.getElementById("score");
 heading.textContent = `You: ${yourFinalScore} - Bot: ${myFinalScore}`;
@@ -31,7 +32,22 @@ function updateStreak(won) {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ won })
-    }); // no .then(), no await — just fire and forget
+    });
+}
+
+function saveGameResult(playerWon, playerTotal, botTotal, rounds) {
+    fetch("../save_game.php", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            game_type: "chkoba",
+            player_score: playerTotal,
+            bot_score: botTotal,
+            won: playerWon,
+            rounds: rounds
+        })
+    });
 }
 
 function showEndScreen(message) {
@@ -104,7 +120,7 @@ function showEndScreen(message) {
     };
 
     document.getElementById("go-home").onclick = () => {
-        window.location.href = "../home.html";
+        window.location.href = "../index.html";
     };
 } 
 
@@ -329,6 +345,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     let myRoundScore = calculateScore(botScore) + myCkeyeb;
                     myFinalScore += myRoundScore;
                     yourFinalScore += yourRoundScore;
+
+                    roundsData.push({
+                        player_score: yourRoundScore,
+                        bot_score: myRoundScore,
+                        player_chkobas: yourChkeyeb,
+                        bot_chkobas: myCkeyeb
+                    });
+
                     alert(`round Score: \n You: ${yourRoundScore} - Bot ${myRoundScore}`);
                     heading.textContent = `You: ${yourFinalScore} - Bot: ${myFinalScore}`;
                     let winning = winCondition(yourFinalScore, myFinalScore);
@@ -342,6 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         
                         updateStreak(playerWon);
+                        saveGameResult(playerWon, yourFinalScore, myFinalScore, roundsData);
                         showEndScreen(winnerText);
                         return;
 }
