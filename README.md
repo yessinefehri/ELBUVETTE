@@ -1,49 +1,125 @@
 # ELBUVETTE
 
-ELBUVETTE is a web-based card game platform for playing and managing classic Tunisian and French-style card games such as Chkoba, Rami, and Belote.
+ELBUVETTE is a web-based card game platform centered around classic Tunisian and French-style games. It combines a polished front-end experience with PHP and MySQL back-end services for authentication, player stats, tournaments, invitations, and score tracking.
 
-The project includes a polished front-end experience, player profiles, tournament pages, score tracking, streak tracking, and basic account/session flows backed by PHP and SQL.
+## What the app does
 
-## Features
+- Lets players access game experiences for **Chkoba**, **Rami**, and **Belote**
+- Supports a **tournament hub** with live listings, registration, and detail pages
+- Tracks **player scores**, **coins/wallet balance**, **streaks**, and **best streaks**
+- Includes a **profile panel** where users can customize their username and avatar locally
+- Provides an **invite system** for challenging another player to Chkoba multiplayer
+- Includes an **admin-friendly tournament API** for creating, listing, and deleting tournaments
+- Ships with SQL scripts to create the database schema and seed initial data
 
-- Game hub with access to multiple card games
-- Tournament listings and tournament detail pages
-- Leaderboard and player statistics
-- User login, signup, and logout flows
-- Profile panel with avatar and username customization
-- Wallet/coin balance display
-- Streak tracking and achievement badges
-- Invite system for challenging other players
-- Database setup scripts and sample data
+## Main pages
 
-## Project Structure
+- `index.html` — main landing page, game selection, profile panel, badges, and stats
+- `home.html` — alternate/home entry point
+- `tournaments.html` — tournament list fetched from the API
+- `tournament-detail.html` — tournament details page
+- `leaderboard.html` — leaderboard view
+- `about.html` — founders/team page
+- `login.html` / `signup.html` — authentication screens
+- `admin.php` — admin area
 
-- `index.html` — main landing page and game selection hub
-- `about.html` — team / founders page
-- `tournaments.html` — tournament listing page
-- `leaderboard.html` — leaderboard page
-- `login.html`, `signup.html` — authentication pages
-- `*.php` files — backend endpoints for auth, stats, tournaments, and game saving
-- `styles.css`, `login.css`, `admin.css` — styling
-- `invite_system.js`, `login.js`, `signup.js` — client-side interactions
-- `setup.sql`, `dummy_data.sql`, `update_multiplayer.sql` — database schema and seed scripts
-- `Chkoba/`, `Tournois/`, `src/`, `templates/`, `documentation/`, `Images/` — app assets and supporting content
+## Core gameplay and features
 
-## Getting Started
+### Game hub
+The landing page links players into the different card games and tournament flows. `index.html` also includes a Belote bot game launcher using the `belote` browser package.
+
+### Player profile
+Users can open a profile panel to:
+
+- change their displayed username
+- upload a local avatar image
+- view their wallet balance
+- view per-game score progress
+- view streak and achievement information
+
+### Tournaments
+Tournament data is loaded from `tournament_api.php` and displayed in `tournaments.html`. The API supports:
+
+- `list` — list all tournaments
+- `get_one` — fetch a single tournament with players and matches
+- `register` — join a tournament
+- `unregister` — leave a tournament before it starts
+- `create` — admin-only tournament creation
+- `delete` — admin-only tournament deletion
+
+### Invites
+The invite system lets a player send an invite by username and poll for acceptance. If accepted, the user is redirected into multiplayer Chkoba.
+
+## Backend and data model
+
+The app uses `db.php` to connect to MySQL and switches between local and hosted credentials based on the request environment.
+
+The database is created from `setup.sql`, which defines:
+
+- `users`
+- `games`
+- `game_rounds`
+- `tournaments`
+- `tournament_players`
+- `tournament_matches`
+- `leaderboard`
+
+The seed data also creates sample tournaments such as:
+
+- Grand Chkoba
+- Grand Chkoba Soir
+- Rami Open
+- Belote Cup
+- EL-Buvette Classic
+
+## API endpoints used by the UI
+
+- `login.php` — email/password login with session creation and role-based redirect
+- `signup.php` — user registration
+- `logout.php` — session logout
+- `get_player_stats.php` — player profile, leaderboard scores, and recent games
+- `get_streak.php` — current streak and best streak
+- `save_game.php` — game result persistence
+- `tournament_api.php` — tournament management
+- `api/invite.php` — invitation workflow
+
+## Setup
+
+### Requirements
+
+- PHP 8+ or compatible PHP runtime
+- MySQL / MariaDB
+- A web server such as Apache, XAMPP, WAMP, MAMP, or a PHP-capable host
+
+### Local installation
 
 1. Clone the repository.
-2. Import the SQL schema using `setup.sql`.
-3. Load any seed/demo data from `dummy_data.sql` if needed.
-4. Configure your PHP/database connection in `db.php`.
-5. Run the project on a PHP-enabled web server.
-6. Open `index.html` or `home.html` in your browser, depending on the entry point you use.
+2. Create the database and tables by importing `setup.sql` into MySQL.
+3. Update `db.php` with your local database credentials if needed.
+4. Make sure the project is served through PHP, not just opened as static files.
+5. Open `index.html` in the browser through your server.
 
-## Notes
+### Notes on database configuration
 
-- Some features rely on authenticated sessions.
-- Player stats and streaks are fetched from PHP endpoints like `get_player_stats.php` and `get_streak.php`.
-- Tournament data is loaded through `tournament_api.php`.
+`db.php` currently contains environment-specific connection values for local and hosted deployment. Replace the hosted password with your own real credentials before deploying.
+
+## File structure overview
+
+- `Chkoba/` — Chkoba game pages
+- `Tournois/` — tournament pages
+- `Images/` — image assets
+- `api/` — backend API endpoints such as invitations
+- `src/` and `templates/` — supporting project files
+- `documentation/` — extra documentation
+
+## Tech stack
+
+- HTML, CSS, JavaScript
+- PHP
+- MySQL
+- Local storage for profile customization
+- Fetch-based client/server communication
 
 ## Team
 
-Created by Ayari, Chaibi, Somai, Benaziza, and Fehri.
+Built by Ayari, Chaibi, Somai, Benaziza, and Fehri.
